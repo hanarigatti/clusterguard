@@ -1,0 +1,38 @@
+{
+  "profile": {
+    "name": "Yohaa",
+    "age": "20",
+    "sex": "F",
+    "since": "5-10 anos",
+    "diagnosed": "sim",
+    "medications": [
+      "Engalyt"
+    ],
+    "known_triggers": [
+      "\u00e1lcool",
+      "estresse",
+      "priva\u00e7\u00e3o de sono",
+      "sol",
+      "cigarro",
+      "exerc\u00edcio",
+      "altitude",
+      "cheiro forte"
+    ],
+    "notes": "Sinto dor principalmente quando vou dormir e quando acordo e eu faco uso de tabaco que e um gatilho",
+    "created_at": "2026-03-30 17:38:18.079556"
+  },
+  "crises": [
+    {
+      "pain_level": 7,
+      "side": "esquerdo",
+      "triggers": [],
+      "symptoms": [],
+      "notes": "",
+      "id": 1,
+      "timestamp": "2026-03-30 17:36:56.682723"
+    }
+  ],
+  "medications": [],
+  "vitals": [],
+  "triggers": {}
+}
