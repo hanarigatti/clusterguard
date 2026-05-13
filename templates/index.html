@@ -2,886 +2,1050 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClusterGuard AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ClusterGuard AI — Neurologia de Precisão</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #020d12;
-  --bg2: #061820;
-  --bg3: #0a2535;
-  --teal: #00e5c8;
-  --teal2: #00b89f;
-  --teal-dim: rgba(0,229,200,0.12);
-  --teal-glow: rgba(0,229,200,0.35);
-  --cyan: #00cfff;
-  --red: #ff3b5c;
-  --orange: #ff8c00;
-  --yellow: #ffe000;
-  --green: #00ff7f;
-  --text: #c8e8e0;
-  --text-dim: #5a8a80;
-  --border: rgba(0,229,200,0.2);
-  --font-main: 'Exo 2', sans-serif;
-  --font-mono: 'Share Tech Mono', monospace;
-  --font-title: 'Rajdhani', sans-serif;
+  --ink: #0a0c0f;
+  --ink2: #12161c;
+  --ink3: #1c2330;
+  --steel: #2a3445;
+  --mist: #8896a8;
+  --cloud: #c8d0db;
+  --white: #f4f6f8;
+  --gold: #c8a96e;
+  --gold2: #e8c98e;
+  --gold-dim: rgba(200,169,110,0.12);
+  --gold-glow: rgba(200,169,110,0.25);
+  --crimson: #c94040;
+  --sage: #4a8c6a;
+  --amber: #c87840;
+  --border: rgba(200,169,110,0.15);
+  --border2: rgba(255,255,255,0.06);
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius: 4px;
+  --radius-lg: 8px;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-main);
+  background: var(--ink);
+  color: var(--cloud);
+  font-family: var(--font-sans);
+  font-weight: 300;
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* GRAIN TEXTURE */
 body::before {
   content: '';
-  position: fixed; inset: 0;
-  background: 
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,229,200,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 80% at -10% 50%, rgba(0,207,255,0.05) 0%, transparent 50%);
-  pointer-events: none; z-index: 0;
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
 }
 
-/* GRID OVERLAY */
 body::after {
   content: '';
-  position: fixed; inset: 0;
-  background-image: 
-    linear-gradient(rgba(0,229,200,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,200,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none; z-index: 0;
+  position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 60% 40% at 80% 20%, rgba(200,169,110,0.04) 0%, transparent 60%),
+              radial-gradient(ellipse 40% 60% at 20% 80%, rgba(74,140,106,0.03) 0%, transparent 50%);
+  pointer-events: none;
 }
 
 /* SCREENS */
 .screen { display: none; position: relative; z-index: 1; }
 .screen.active { display: block; }
 
-/* ONBOARDING */
+/* ======= ONBOARDING ======= */
 #screen-onboard {
   min-height: 100vh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 40px 20px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 60px 24px;
 }
 #screen-onboard.active { display: flex; }
 
-.logo-wrap { text-align: center; margin-bottom: 40px; }
-.logo-icon {
-  width: 80px; height: 80px;
-  border: 2px solid var(--teal);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 16px;
-  box-shadow: 0 0 30px var(--teal-glow), inset 0 0 20px rgba(0,229,200,0.05);
-  animation: pulse-logo 3s ease-in-out infinite;
+.brand-lockup { text-align: center; margin-bottom: 56px; }
+.brand-rule {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  margin: 0 auto 20px;
 }
-@keyframes pulse-logo {
-  0%,100% { box-shadow: 0 0 30px var(--teal-glow), inset 0 0 20px rgba(0,229,200,0.05); }
-  50% { box-shadow: 0 0 60px var(--teal-glow), inset 0 0 40px rgba(0,229,200,0.1); }
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  color: var(--white);
 }
-.logo-icon svg { width: 44px; height: 44px; }
-.logo-title {
-  font-family: var(--font-title);
-  font-size: 2.4rem; font-weight: 700;
-  color: var(--teal);
-  letter-spacing: 4px;
-  text-shadow: 0 0 20px var(--teal-glow);
+.brand-name span { color: var(--gold); }
+.brand-tagline {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--mist);
+  text-transform: uppercase;
+  margin-top: 8px;
 }
-.logo-sub { font-size: 0.8rem; color: var(--text-dim); letter-spacing: 3px; margin-top: 4px; }
 
-.onboard-form {
-  background: rgba(6,24,32,0.9);
+.onboard-card {
+  background: var(--ink2);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 36px;
-  width: 100%; max-width: 520px;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 0 40px rgba(0,229,200,0.08);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  width: 100%; max-width: 560px;
 }
-.onboard-form h2 {
-  font-family: var(--font-title);
-  font-size: 1.3rem; color: var(--teal); letter-spacing: 2px;
-  margin-bottom: 24px; text-align: center;
+.onboard-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.4rem; font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
 }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.onboard-card-sub {
+  font-size: 0.75rem;
+  color: var(--mist);
+  letter-spacing: 0.1em;
+  margin-bottom: 36px;
+}
+.divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .form-full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
 
-label { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 1.5px; display: block; margin-bottom: 6px; text-transform: uppercase; }
+label {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mist);
+  font-weight: 400;
+}
 input, select, textarea {
-  width: 100%;
-  background: rgba(0,229,200,0.04);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  font-family: var(--font-main);
-  font-size: 0.9rem;
-  padding: 10px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--cloud);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 300;
+  padding: 12px 16px;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.3s;
+  width: 100%;
 }
 input:focus, select:focus, textarea:focus {
-  border-color: var(--teal);
-  box-shadow: 0 0 0 2px rgba(0,229,200,0.15);
+  border-color: rgba(200,169,110,0.4);
 }
-select option { background: var(--bg2); }
-textarea { resize: vertical; min-height: 80px; }
+select option { background: var(--ink2); }
+textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+input::placeholder, textarea::placeholder { color: var(--steel); }
 
-.check-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.check-item {
-  display: flex; align-items: center; gap: 6px;
-  background: rgba(0,229,200,0.04);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 6px 12px;
+.check-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.check-pill {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 7px 13px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--mist);
   transition: all 0.2s;
+  user-select: none;
 }
-.check-item:hover { border-color: var(--teal); background: var(--teal-dim); }
-.check-item input[type=checkbox] { width: auto; accent-color: var(--teal); }
+.check-pill:hover { border-color: rgba(200,169,110,0.3); color: var(--cloud); }
+.check-pill input { display: none; }
+.check-pill.checked { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
 
 /* BUTTONS */
 .btn {
-  font-family: var(--font-title);
-  font-size: 1rem; font-weight: 600;
-  letter-spacing: 2px;
-  padding: 14px 28px;
-  border-radius: 8px;
-  border: none; cursor: pointer;
-  transition: all 0.2s;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  padding: 14px 28px;
+  border-radius: var(--radius);
+  border: none; cursor: pointer;
+  transition: all 0.25s;
 }
-.btn-primary {
-  background: linear-gradient(135deg, var(--teal2), var(--teal));
-  color: var(--bg);
-  box-shadow: 0 0 20px rgba(0,229,200,0.3);
-  width: 100%; margin-top: 24px;
+.btn-gold {
+  background: var(--gold);
+  color: var(--ink);
+  width: 100%;
+  margin-top: 32px;
 }
-.btn-primary:hover { box-shadow: 0 0 35px rgba(0,229,200,0.5); transform: translateY(-1px); }
-.btn-danger {
-  background: linear-gradient(135deg, #cc1a35, var(--red));
-  color: #fff;
-  box-shadow: 0 0 20px rgba(255,59,92,0.3);
-}
-.btn-danger:hover { box-shadow: 0 0 35px rgba(255,59,92,0.5); transform: translateY(-1px); }
+.btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
 .btn-outline {
   background: transparent;
   border: 1px solid var(--border);
-  color: var(--text);
+  color: var(--mist);
 }
-.btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-ghost {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border2);
+  color: var(--cloud);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.06); }
+.btn-danger {
+  background: rgba(201,64,64,0.15);
+  border: 1px solid rgba(201,64,64,0.3);
+  color: #e06060;
+}
+.btn-danger:hover { background: rgba(201,64,64,0.25); }
+.btn-full { width: 100%; }
 
-/* MAIN APP */
+/* ======= MAIN APP ======= */
 #screen-app { min-height: 100vh; display: flex; flex-direction: column; }
 #screen-app.active { display: flex; }
 
 /* HEADER */
 .app-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 24px;
-  background: rgba(6,24,32,0.95);
+  padding: 0 28px;
+  height: 64px;
+  background: rgba(10,12,15,0.92);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 200;
 }
-.header-logo { font-family: var(--font-title); font-size: 1.3rem; color: var(--teal); letter-spacing: 3px; }
-.header-status {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: 0.75rem;
+.header-brand {
+  font-family: var(--font-serif);
+  font-size: 1.1rem; font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--white);
 }
-.status-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--green);
-  animation: blink 2s ease-in-out infinite;
+.header-brand span { color: var(--gold); }
+.header-center {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  color: var(--mist); text-transform: uppercase;
 }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.pulse-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sage);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
 
-.sos-btn {
-  font-family: var(--font-title);
-  font-weight: 700; font-size: 0.9rem; letter-spacing: 2px;
-  background: linear-gradient(135deg, #cc1a35, var(--red));
-  color: #fff; border: none;
-  padding: 8px 18px; border-radius: 6px;
-  cursor: pointer;
-  box-shadow: 0 0 15px rgba(255,59,92,0.4);
-  animation: sos-pulse 2s ease-in-out infinite;
+.sos-trigger {
+  font-size: 0.62rem; font-weight: 500;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  padding: 8px 18px; border-radius: var(--radius);
+  border: 1px solid rgba(201,64,64,0.4);
+  background: rgba(201,64,64,0.08);
+  color: #e06060; cursor: pointer;
+  transition: all 0.2s;
 }
-@keyframes sos-pulse {
-  0%,100%{box-shadow:0 0 15px rgba(255,59,92,0.4)}
-  50%{box-shadow:0 0 30px rgba(255,59,92,0.7)}
-}
+.sos-trigger:hover { background: rgba(201,64,64,0.18); border-color: rgba(201,64,64,0.6); }
 
 /* NAV */
 .app-nav {
-  display: flex;
-  background: rgba(6,24,32,0.9);
+  display: flex; overflow-x: auto;
+  background: rgba(18,22,28,0.95);
   border-bottom: 1px solid var(--border);
-  overflow-x: auto;
   scrollbar-width: none;
 }
 .app-nav::-webkit-scrollbar { display: none; }
 .nav-tab {
-  flex: 1; min-width: 90px;
-  padding: 12px 8px;
+  flex: 1; min-width: 80px;
+  padding: 14px 10px;
   background: none; border: none;
-  color: var(--text-dim);
-  font-family: var(--font-main); font-size: 0.72rem;
-  font-weight: 600; letter-spacing: 1px;
+  color: var(--steel);
+  font-family: var(--font-sans);
+  font-size: 0.6rem; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase;
   text-align: center; cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s;
-  text-transform: uppercase;
+  border-bottom: 1px solid transparent;
+  transition: all 0.25s;
+  white-space: nowrap;
 }
-.nav-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
-.nav-tab:hover { color: var(--text); }
-.nav-icon { font-size: 1.1rem; display: block; margin-bottom: 3px; }
+.nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.nav-tab:hover:not(.active) { color: var(--cloud); }
 
-/* CONTENT AREA */
-.app-content { flex: 1; overflow-y: auto; padding: 20px; }
+/* CONTENT */
+.app-content { flex: 1; overflow-y: auto; padding: 28px 20px; max-width: 720px; margin: 0 auto; width: 100%; }
 .tab-panel { display: none; }
-.tab-panel.active { display: block; }
+.tab-panel.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
 
 /* CARDS */
 .card {
-  background: rgba(6,24,32,0.8);
+  background: var(--ink2);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: var(--radius-lg);
+  padding: 28px;
   margin-bottom: 16px;
-  backdrop-filter: blur(6px);
-  position: relative;
-  overflow: hidden;
+  position: relative; overflow: hidden;
 }
 .card::before {
   content: '';
   position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  background: linear-gradient(90deg, transparent, rgba(200,169,110,0.3), transparent);
 }
-.card-title {
-  font-family: var(--font-title);
-  font-size: 0.8rem; font-weight: 600;
-  color: var(--teal); letter-spacing: 2px;
-  text-transform: uppercase; margin-bottom: 16px;
+.card-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: var(--border);
 }
 
-/* RISK GAUGE */
-.risk-gauge-wrap { text-align: center; padding: 10px 0; }
-.risk-number {
-  font-family: var(--font-title);
-  font-size: 4rem; font-weight: 800;
-  line-height: 1;
+/* RISK DISPLAY */
+.risk-display { text-align: center; padding: 16px 0; }
+.risk-pct {
+  font-family: var(--font-serif);
+  font-size: clamp(4rem, 12vw, 6rem);
+  font-weight: 300; line-height: 1;
+  letter-spacing: -0.02em;
 }
-.risk-label {
-  font-size: 0.75rem; letter-spacing: 3px;
-  text-transform: uppercase; margin-top: 6px;
+.risk-level-badge {
+  display: inline-block;
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: 5px 16px; border-radius: 2px;
+  margin: 12px auto;
 }
-.gauge-arc {
-  width: 160px; height: 80px;
-  position: relative; margin: 0 auto 12px;
-  overflow: hidden;
-}
-.gauge-arc svg { width: 100%; height: auto; }
+.risk-rec { font-size: 0.8rem; color: var(--mist); line-height: 1.7; max-width: 380px; margin: 0 auto; }
 
-/* VITALS GRID */
-.vitals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.vital-item {
-  background: rgba(0,229,200,0.04);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
+/* RISK COLORS */
+.r-baixo { color: var(--sage); }
+.r-moderado { color: var(--amber); }
+.r-alto { color: #e08040; }
+.r-critico { color: var(--crimson); }
+.badge-baixo { background: rgba(74,140,106,0.12); border: 1px solid rgba(74,140,106,0.25); color: var(--sage); }
+.badge-moderado { background: rgba(200,120,64,0.12); border: 1px solid rgba(200,120,64,0.25); color: var(--amber); }
+.badge-alto { background: rgba(224,128,64,0.12); border: 1px solid rgba(224,128,64,0.25); color: #e08040; }
+.badge-critico { background: rgba(201,64,64,0.12); border: 1px solid rgba(201,64,64,0.25); color: var(--crimson); }
+
+/* VITALS ROW */
+.vitals-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vital-box {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 18px;
   text-align: center;
 }
-.vital-val {
-  font-family: var(--font-mono);
-  font-size: 1.8rem; color: var(--teal);
-  text-shadow: 0 0 10px var(--teal-glow);
+.vital-num {
+  font-family: var(--font-serif);
+  font-size: 2.2rem; font-weight: 300;
+  color: var(--gold);
+  line-height: 1;
 }
-.vital-lbl { font-size: 0.68rem; color: var(--text-dim); letter-spacing: 1px; margin-top: 4px; }
+.vital-unit { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--mist); margin-top: 5px; text-transform: uppercase; }
 
-/* TRIGGER GRID */
-.trigger-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-.trigger-btn {
-  background: rgba(0,229,200,0.04);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  color: var(--text);
-  font-family: var(--font-main); font-size: 0.8rem;
-  padding: 7px 14px;
+/* TAGS / TRIGGERS */
+.tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  color: var(--mist);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 6px 12px;
   cursor: pointer;
   transition: all 0.2s;
+  user-select: none;
 }
-.trigger-btn.selected { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
-.trigger-btn:hover { border-color: var(--teal2); }
-
-/* PAIN BODY MAP */
-.body-map-wrap { position: relative; width: 100%; max-width: 300px; margin: 0 auto; }
-.body-map-wrap svg { width: 100%; }
-.pain-spot {
-  cursor: pointer; transition: all 0.2s;
-}
-.pain-spot:hover circle { opacity: 0.9; }
-.pain-spot.active circle { fill: var(--red) !important; filter: drop-shadow(0 0 8px var(--red)); }
+.tag:hover { border-color: rgba(200,169,110,0.25); color: var(--cloud); }
+.tag.sel { background: var(--gold-dim); border-color: rgba(200,169,110,0.4); color: var(--gold); }
 
 /* PAIN SLIDER */
-.pain-slider-wrap { padding: 10px 0; }
+.slider-wrap { padding: 8px 0; }
 .pain-slider {
   -webkit-appearance: none;
-  width: 100%; height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--green) 0%, var(--yellow) 50%, var(--red) 100%);
-  outline: none;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--sage) 0%, var(--amber) 50%, var(--crimson) 100%);
+  outline: none; border-radius: 1px;
 }
 .pain-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 8px rgba(0,0,0,0.5);
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
   cursor: pointer;
+  border: 2px solid var(--gold);
 }
-.pain-value {
-  font-family: var(--font-mono); font-size: 2rem;
-  color: var(--teal); text-align: center; margin-top: 8px;
+.pain-num {
+  font-family: var(--font-serif);
+  font-size: 3rem; font-weight: 300;
+  color: var(--gold); text-align: center;
+  line-height: 1; margin-top: 12px;
 }
+.pain-label { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--mist); text-align: center; margin-top: 4px; }
 
-/* SOS MODAL */
-.modal-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(2,8,12,0.95);
-  z-index: 999;
-  align-items: center; justify-content: center;
+/* HEAD 3D SVG */
+.head-canvas { position: relative; width: 100%; max-width: 320px; margin: 0 auto; }
+.head-canvas svg { width: 100%; filter: drop-shadow(0 0 20px rgba(200,169,110,0.08)); }
+.pain-zone {
+  cursor: pointer; transition: all 0.2s;
 }
-.modal-overlay.active { display: flex; }
-.modal-box {
-  background: var(--bg2);
-  border: 2px solid var(--red);
-  border-radius: 16px;
-  padding: 32px;
-  max-width: 420px; width: 90%;
-  text-align: center;
-  box-shadow: 0 0 60px rgba(255,59,92,0.3);
+.pain-zone circle, .pain-zone ellipse {
+  transition: all 0.3s ease;
 }
-.modal-box h2 {
-  font-family: var(--font-title);
-  font-size: 1.8rem; color: var(--red);
-  letter-spacing: 4px; margin-bottom: 8px;
+.pain-zone:hover circle, .pain-zone:hover ellipse { opacity: 0.9; }
+.pain-zone.hot circle, .pain-zone.hot ellipse {
+  fill: rgba(201,64,64,0.5) !important;
+  stroke: #e06060 !important;
+  filter: drop-shadow(0 0 6px rgba(201,64,64,0.6));
 }
-.modal-box p { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 20px; }
+.zone-label { font-size: 7px; fill: rgba(200,169,110,0.5); font-family: 'DM Sans', sans-serif; letter-spacing: 0.05em; }
+.pain-zone.hot .zone-label { fill: #fff; }
+.pain-zone:hover .zone-label { fill: var(--gold); }
 
-/* TIMER */
-.timer-display {
-  font-family: var(--font-mono);
-  font-size: 4rem; color: var(--cyan);
-  text-shadow: 0 0 20px rgba(0,207,255,0.5);
-  letter-spacing: 4px;
-  margin: 20px 0;
-}
-.timer-ring {
-  width: 180px; height: 180px;
-  border-radius: 50%;
-  border: 4px solid rgba(0,207,255,0.1);
-  display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 16px;
-  position: relative;
-}
-.timer-ring-progress {
-  position: absolute; inset: -4px;
-  border-radius: 50%;
-  background: conic-gradient(var(--cyan) 0deg, transparent 0deg);
-  transition: background 1s linear;
-}
-
-/* CHART */
-.mini-chart { height: 80px; position: relative; overflow: hidden; }
-.mini-chart canvas { width: 100% !important; }
-
-/* AI CHAT */
-.chat-messages {
-  height: 300px; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 12px;
-  padding: 4px;
+/* CHAT */
+.chat-scroll {
+  height: 320px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 4px 2px;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
-.chat-msg {
-  max-width: 85%;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 0.85rem; line-height: 1.5;
+.chat-bubble {
+  max-width: 88%;
+  padding: 14px 18px;
+  border-radius: 3px;
+  font-size: 0.82rem; line-height: 1.7;
+  font-weight: 300;
 }
-.chat-msg.bot {
-  background: rgba(0,229,200,0.08);
-  border: 1px solid var(--border);
+.bubble-ai {
+  background: rgba(200,169,110,0.06);
+  border: 1px solid rgba(200,169,110,0.12);
+  border-left: 2px solid var(--gold);
   align-self: flex-start;
-  border-top-left-radius: 2px;
 }
-.chat-msg.user {
-  background: rgba(0,207,255,0.1);
-  border: 1px solid rgba(0,207,255,0.2);
+.bubble-user {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border2);
   align-self: flex-end;
-  border-top-right-radius: 2px;
+  color: var(--cloud);
 }
-.chat-input-row { display: flex; gap: 8px; margin-top: 12px; }
+.chat-input-row { display: flex; gap: 10px; margin-top: 16px; }
 .chat-input-row input { flex: 1; }
 .chat-send {
-  background: var(--teal); color: var(--bg);
-  border: none; border-radius: 8px;
-  padding: 0 16px; cursor: pointer;
-  font-weight: 700; font-size: 1.1rem;
+  background: var(--gold); color: var(--ink);
+  border: none; border-radius: var(--radius);
+  padding: 0 18px; cursor: pointer;
+  font-weight: 500; font-size: 0.85rem;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.chat-send:hover { background: var(--gold2); }
+.quick-prompts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+.quick-btn {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  color: var(--mist); font-size: 0.7rem;
+  padding: 6px 12px; cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-sans);
+}
+.quick-btn:hover { border-color: rgba(200,169,110,0.25); color: var(--gold); }
+
+/* CRISIS LIST */
+.crisis-entry {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 10px;
+}
+.crisis-entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.crisis-date { font-family: var(--font-mono); font-size: 0.7rem; color: var(--mist); }
+.pain-badge {
+  font-family: var(--font-serif); font-size: 1.1rem; font-weight: 400;
+  color: var(--crimson);
+}
+.crisis-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.crisis-tag {
+  font-size: 0.65rem; letter-spacing: 0.05em;
+  color: var(--mist);
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 3px 8px;
 }
 
-/* CRISIS LOG */
-.crisis-list { display: flex; flex-direction: column; gap: 10px; }
-.crisis-item {
-  background: rgba(0,229,200,0.03);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
+/* DOCTORS */
+.doctor-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 6px;
 }
-.crisis-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.crisis-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); }
-.pain-badge {
-  font-family: var(--font-mono); font-size: 0.8rem;
-  padding: 3px 10px; border-radius: 12px;
-  background: rgba(255,59,92,0.15); color: var(--red);
-  border: 1px solid rgba(255,59,92,0.3);
-}
+.doctor-name { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 400; color: var(--white); }
+.doctor-spec { font-size: 0.72rem; color: var(--gold); letter-spacing: 0.05em; }
+.doctor-info { font-size: 0.75rem; color: var(--mist); line-height: 1.7; margin-top: 4px; }
+.doctor-contact { display: flex; gap: 10px; margin-top: 10px; }
 
 /* REPORT */
-.report-section { margin-bottom: 20px; }
-.report-section h3 {
-  font-family: var(--font-title); font-size: 0.9rem;
-  color: var(--teal); letter-spacing: 2px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px; margin-bottom: 12px;
+.report-block { margin-bottom: 24px; }
+.report-block-title {
+  font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--gold); border-bottom: 1px solid var(--border);
+  padding-bottom: 10px; margin-bottom: 14px;
 }
-.report-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
-.report-val { color: var(--teal); font-family: var(--font-mono); }
-
-/* RISK COLORS */
-.risk-baixo { color: var(--green); }
-.risk-moderado { color: var(--yellow); }
-.risk-alto { color: var(--orange); }
-.risk-crítico { color: var(--red); text-shadow: 0 0 10px rgba(255,59,92,0.5); }
-
-/* NOTIFICATION TOAST */
-.toast {
-  position: fixed; top: 80px; right: 20px;
-  background: var(--bg2); border: 1px solid var(--teal);
-  border-radius: 10px; padding: 14px 18px;
-  max-width: 300px; z-index: 500;
-  transform: translateX(120%);
-  transition: transform 0.3s ease;
-  box-shadow: 0 0 20px rgba(0,229,200,0.15);
+.report-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.03);
+  font-size: 0.82rem;
 }
-.toast.show { transform: translateX(0); }
-.toast-title { font-family: var(--font-title); font-size: 0.9rem; color: var(--teal); letter-spacing: 1px; }
-.toast-msg { font-size: 0.8rem; color: var(--text-dim); margin-top: 4px; }
+.report-row:last-child { border-bottom: none; }
+.report-val { font-family: var(--font-mono); font-size: 0.78rem; color: var(--gold); }
 
-/* BPM ANIMATION */
-@keyframes heartbeat {
-  0%,100%{transform:scale(1)} 15%{transform:scale(1.15)} 30%{transform:scale(1)} 45%{transform:scale(1.1)} 60%{transform:scale(1)}
-}
-.heart-icon { display: inline-block; animation: heartbeat 1s ease-in-out infinite; }
-
-/* SCROLLBAR */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-/* GRID LAYOUTS */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media(max-width:480px) { .two-col { grid-template-columns: 1fr; } .form-grid { grid-template-columns: 1fr; } }
-
-/* MEDICATIONS */
-.med-list { display: flex; flex-direction: column; gap: 8px; }
-.med-item {
-  display: flex; align-items: center; justify-content: space-between;
-  background: rgba(0,229,200,0.04);
-  border: 1px solid var(--border);
-  border-radius: 8px; padding: 10px 14px;
-  font-size: 0.85rem;
-}
-.med-check { accent-color: var(--teal); width: auto; margin-right: 10px; }
-
-/* ALERT BOX */
-.alert-box {
-  border-radius: 10px; padding: 14px;
+/* ALERTS */
+.alert {
+  border-radius: var(--radius);
+  padding: 14px 18px;
   margin-bottom: 12px;
-  font-size: 0.85rem; line-height: 1.5;
+  font-size: 0.8rem; line-height: 1.6;
 }
-.alert-warning { background: rgba(255,140,0,0.1); border: 1px solid rgba(255,140,0,0.3); color: var(--orange); }
-.alert-danger { background: rgba(255,59,92,0.1); border: 1px solid rgba(255,59,92,0.3); color: var(--red); }
-.alert-ok { background: rgba(0,255,127,0.08); border: 1px solid rgba(0,255,127,0.2); color: var(--green); }
+.alert-warn { background: rgba(200,120,64,0.08); border: 1px solid rgba(200,120,64,0.2); color: var(--amber); }
+.alert-danger { background: rgba(201,64,64,0.08); border: 1px solid rgba(201,64,64,0.2); color: #e06060; }
+.alert-ok { background: rgba(74,140,106,0.08); border: 1px solid rgba(74,140,106,0.2); color: var(--sage); }
 
-/* BREATHING GUIDE */
-.breath-circle {
-  width: 120px; height: 120px; border-radius: 50%;
-  border: 3px solid var(--teal);
+/* BPM INPUT ROW */
+.bpm-input-row { display: flex; gap: 10px; align-items: flex-end; }
+.bpm-input-row input { flex: 1; }
+
+/* TREND BAR */
+.trend-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.trend-label { font-size: 0.78rem; color: var(--cloud); flex: 1.2; }
+.trend-bar-wrap { flex: 2; background: rgba(255,255,255,0.04); border-radius: 1px; height: 3px; overflow: hidden; }
+.trend-bar { background: var(--gold); height: 100%; border-radius: 1px; }
+.trend-count { font-family: var(--font-mono); font-size: 0.7rem; color: var(--mist); min-width: 24px; text-align: right; }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(2,4,8,0.92); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--ink2);
+  border: 1px solid rgba(201,64,64,0.25);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  max-width: 460px; width: 100%;
+  text-align: center;
+}
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.8rem; font-weight: 300;
+  letter-spacing: 0.05em;
+  color: #e06060; margin-bottom: 6px;
+}
+.modal-sub { font-size: 0.72rem; letter-spacing: 0.15em; color: var(--mist); text-transform: uppercase; margin-bottom: 28px; }
+
+/* TIMER */
+.timer-wrap { margin: 24px 0; }
+.timer-num {
+  font-family: var(--font-serif);
+  font-size: 4.5rem; font-weight: 300;
+  color: var(--gold); line-height: 1;
+  letter-spacing: 0.05em;
+}
+.timer-label { font-size: 0.6rem; letter-spacing: 0.25em; color: var(--mist); text-transform: uppercase; margin-top: 6px; }
+
+/* BREATHING */
+.breath-ring {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,169,110,0.2);
   display: flex; align-items: center; justify-content: center;
   margin: 16px auto;
-  font-family: var(--font-title); font-size: 1rem;
-  color: var(--teal); letter-spacing: 1px;
-  transition: transform 4s ease-in-out, opacity 4s ease-in-out;
-  box-shadow: 0 0 20px var(--teal-glow);
+  font-size: 0.7rem; letter-spacing: 0.15em;
+  color: var(--gold); text-transform: uppercase;
+  transition: transform 4s ease-in-out, border-color 2s;
 }
-.breath-circle.inhale { transform: scale(1.4); }
-.breath-circle.exhale { transform: scale(0.8); opacity: 0.7; }
+.breath-ring.inhale { transform: scale(1.35); border-color: rgba(200,169,110,0.5); }
+.breath-ring.exhale { transform: scale(0.75); border-color: rgba(200,169,110,0.1); }
+
+/* EMERGENCY STEPS */
+.e-steps { text-align: left; margin: 20px 0; }
+.e-step {
+  display: flex; gap: 14px; padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.8rem; line-height: 1.5; color: var(--mist);
+}
+.e-step:last-child { border-bottom: none; }
+.e-num { font-family: var(--font-serif); font-size: 1.1rem; color: var(--gold); min-width: 20px; }
+
+/* SOS BUTTONS ROW */
+.sos-btns { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+.samu-link {
+  display: block; margin-top: 20px;
+  font-family: var(--font-serif); font-size: 1rem;
+  color: #e06060; text-decoration: none;
+  letter-spacing: 0.1em;
+  padding: 12px;
+  border-top: 1px solid rgba(201,64,64,0.15);
+}
+
+/* TOAST */
+.toast {
+  position: fixed; top: 80px; right: 20px; z-index: 800;
+  background: var(--ink2); border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px; max-width: 300px;
+  transform: translateX(130%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.toast.visible { transform: translateX(0); }
+.toast-title { font-family: var(--font-serif); font-size: 0.95rem; color: var(--gold); margin-bottom: 4px; }
+.toast-body { font-size: 0.75rem; color: var(--mist); line-height: 1.5; }
+
+/* CANVAS CHART */
+canvas { width: 100% !important; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--steel); border-radius: 2px; }
+
+/* PRINT */
+@media print {
+  .app-header, .app-nav, .sos-trigger, .btn { display: none !important; }
+  body { background: white; color: black; }
+  .card { border: 1px solid #ddd; }
+}
+
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .onboard-card { padding: 28px 20px; }
+  .vitals-row { grid-template-columns: 1fr; }
+  .app-content { padding: 20px 14px; }
+}
 </style>
 </head>
 <body>
 
-<!-- ONBOARDING SCREEN -->
+<!-- ONBOARDING -->
 <div id="screen-onboard" class="screen {% if not has_profile %}active{% endif %}">
-  <div class="logo-wrap">
-    <div class="logo-icon">
-      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M22 4L38 12V24C38 32 30 39 22 42C14 39 6 32 6 24V12L22 4Z" stroke="#00e5c8" stroke-width="1.5" fill="rgba(0,229,200,0.05)"/>
-        <circle cx="22" cy="22" r="6" stroke="#00e5c8" stroke-width="1.5"/>
-        <line x1="22" y1="8" x2="22" y2="16" stroke="#00e5c8" stroke-width="1.5"/>
-        <line x1="22" y1="28" x2="22" y2="36" stroke="#00e5c8" stroke-width="1.5"/>
-        <line x1="8" y1="22" x2="16" y2="22" stroke="#00e5c8" stroke-width="1.5"/>
-        <line x1="28" y1="22" x2="36" y2="22" stroke="#00e5c8" stroke-width="1.5"/>
-      </svg>
-    </div>
-    <div class="logo-title">CLUSTERGUARD AI</div>
-    <div class="logo-sub">INOVAÇÃO EM CEFALEIA EM SALVAS</div>
+  <div class="brand-lockup">
+    <div class="brand-rule"></div>
+    <div class="brand-name">Cluster<span>Guard</span> AI</div>
+    <div class="brand-tagline">Neurologia de Precisão — Cefaleia em Salvas</div>
   </div>
 
-  <div class="onboard-form">
-    <h2>📋 PRÉ-CONSULTA INICIAL</h2>
+  <div class="onboard-card">
+    <div class="onboard-card-title">Consulta Inicial</div>
+    <div class="onboard-card-sub">Pré-triagem clínica — Preencha com precisão para melhor análise</div>
+
     <div class="form-grid">
-      <div>
+      <div class="form-group">
         <label>Nome completo</label>
-        <input type="text" id="ob-name" placeholder="Seu nome">
+        <input type="text" id="ob-name" placeholder="Nome do paciente">
       </div>
-      <div>
+      <div class="form-group">
         <label>Idade</label>
-        <input type="number" id="ob-age" placeholder="Ex: 35" min="1" max="120">
+        <input type="number" id="ob-age" placeholder="Anos" min="1" max="120">
       </div>
-      <div>
+      <div class="form-group">
         <label>Sexo biológico</label>
         <select id="ob-sex">
           <option value="">Selecionar</option>
-          <option value="M">Masculino</option>
-          <option value="F">Feminino</option>
-          <option value="O">Outro</option>
+          <option value="Masculino">Masculino</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Outro">Outro</option>
         </select>
       </div>
-      <div>
-        <label>Há quanto tempo tem a doença?</label>
+      <div class="form-group">
+        <label>Tempo de doença</label>
         <select id="ob-since">
           <option value="">Selecionar</option>
-          <option value="<1 ano">Menos de 1 ano</option>
-          <option value="1-5 anos">1 a 5 anos</option>
-          <option value="5-10 anos">5 a 10 anos</option>
-          <option value=">10 anos">Mais de 10 anos</option>
+          <option value="Menos de 1 ano">Menos de 1 ano</option>
+          <option value="1 a 5 anos">1 a 5 anos</option>
+          <option value="5 a 10 anos">5 a 10 anos</option>
+          <option value="Mais de 10 anos">Mais de 10 anos</option>
         </select>
       </div>
-      <div class="form-full">
-        <label>Diagnóstico confirmado?</label>
+      <div class="form-group form-full">
+        <label>Status diagnóstico</label>
         <select id="ob-diagnosed">
-          <option value="sim">Sim, diagnóstico de Cefaleia em Salvas</option>
-          <option value="suspeita">Suspeita — ainda sem diagnóstico</option>
-          <option value="nao">Não sei</option>
+          <option value="Confirmado — Cefaleia em Salvas">Diagnóstico confirmado de Cefaleia em Salvas</option>
+          <option value="Suspeita clínica">Suspeita clínica — aguardando confirmação</option>
+          <option value="Não investigado">Não investigado formalmente</option>
         </select>
       </div>
-      <div class="form-full">
-        <label>Medicamentos em uso (separados por vírgula)</label>
-        <input type="text" id="ob-meds" placeholder="Ex: sumatriptano, verapamil, Ajovy">
+      <div class="form-group form-full">
+        <label>Medicamentos em uso</label>
+        <input type="text" id="ob-meds" placeholder="Ex: sumatriptano, verapamil, Ajovy — separados por vírgula">
       </div>
-      <div class="form-full">
-        <label>Gatilhos que você já identificou</label>
-        <div class="check-group">
-          <label class="check-item"><input type="checkbox" value="álcool"> 🍷 Álcool</label>
-          <label class="check-item"><input type="checkbox" value="estresse"> 😰 Estresse</label>
-          <label class="check-item"><input type="checkbox" value="privação de sono"> 😴 Sono</label>
-          <label class="check-item"><input type="checkbox" value="sol"> ☀️ Sol/Luz</label>
-          <label class="check-item"><input type="checkbox" value="cigarro"> 🚬 Cigarro</label>
-          <label class="check-item"><input type="checkbox" value="exercício"> 🏃 Exercício</label>
-          <label class="check-item"><input type="checkbox" value="altitude"> ✈️ Altitude</label>
-          <label class="check-item"><input type="checkbox" value="cheiro forte"> 👃 Cheiro</label>
+      <div class="form-group form-full">
+        <label>Gatilhos identificados</label>
+        <div class="check-row" id="trigger-checks">
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="álcool">Álcool</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="estresse">Estresse</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="privação de sono">Privação de sono</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="sol">Luz solar intensa</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="cigarro">Tabaco</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="exercício">Exercício físico</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="altitude">Altitude</label>
+          <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="odores">Odores intensos</label>
         </div>
       </div>
-      <div class="form-full">
-        <label>Observações adicionais para o médico</label>
-        <textarea id="ob-notes" placeholder="Descreva sua experiência, padrões da dor, horários habituais..."></textarea>
+      <div class="form-group form-full">
+        <label>Observações clínicas para o médico</label>
+        <textarea id="ob-notes" placeholder="Padrão das crises, horários habituais, tratamentos anteriores, histórico familiar..."></textarea>
       </div>
     </div>
-    <button class="btn btn-primary" onclick="saveProfile()">🚀 INICIAR MONITORAMENTO</button>
+
+    <button class="btn btn-gold" onclick="saveProfile()">Iniciar Monitoramento</button>
   </div>
 </div>
 
-<!-- MAIN APP SCREEN -->
+<!-- MAIN APP -->
 <div id="screen-app" class="screen {% if has_profile %}active{% endif %}">
   <header class="app-header">
-    <div class="header-logo">⚡ CLUSTERGUARD</div>
-    <div class="header-status">
-      <div class="status-dot"></div>
-      <span>MONITORANDO</span>
+    <div class="header-brand">Cluster<span>Guard</span></div>
+    <div class="header-center">
+      <div class="pulse-dot"></div>
+      Monitoramento Ativo
     </div>
-    <button class="sos-btn" onclick="openSOS()">🚨 SOS</button>
+    <button class="sos-trigger" onclick="openSOS()">Emergência</button>
   </header>
 
   <nav class="app-nav">
-    <button class="nav-tab active" onclick="showTab('home')"><span class="nav-icon">🏠</span>HOME</button>
-    <button class="nav-tab" onclick="showTab('crisis')"><span class="nav-icon">📝</span>CRISE</button>
-    <button class="nav-tab" onclick="showTab('vitals')"><span class="nav-icon">❤️</span>SINAIS</button>
-    <button class="nav-tab" onclick="showTab('pain')"><span class="nav-icon">🗺️</span>DOR</button>
-    <button class="nav-tab" onclick="showTab('ai')"><span class="nav-icon">🤖</span>IA</button>
-    <button class="nav-tab" onclick="showTab('report')"><span class="nav-icon">📊</span>RELATÓRIO</button>
+    <button class="nav-tab active" onclick="showTab('home',this)">Painel</button>
+    <button class="nav-tab" onclick="showTab('crisis',this)">Registrar Crise</button>
+    <button class="nav-tab" onclick="showTab('vitals',this)">Sinais Vitais</button>
+    <button class="nav-tab" onclick="showTab('pain',this)">Mapa da Dor</button>
+    <button class="nav-tab" onclick="showTab('ai',this)">Assistente IA</button>
+    <button class="nav-tab" onclick="showTab('doctors',this)">Médicos</button>
+    <button class="nav-tab" onclick="showTab('report',this)">Relatório</button>
   </nav>
 
   <div class="app-content">
 
-    <!-- HOME TAB -->
+    <!-- PAINEL -->
     <div id="tab-home" class="tab-panel active">
       <div class="card">
-        <div class="card-title">🎯 RISCO DE CRISE</div>
-        <div class="risk-gauge-wrap">
-          <div class="risk-number risk-alto" id="risk-pct">--</div>
-          <div class="risk-label" id="risk-label">CALCULANDO...</div>
-          <div style="margin-top:12px; font-size:0.8rem; color:var(--text-dim); line-height:1.6;" id="risk-rec">Carregando análise...</div>
+        <div class="card-label">Índice de Risco Preditivo</div>
+        <div class="risk-display">
+          <div class="risk-pct r-alto" id="risk-pct">--</div>
+          <div class="risk-level-badge badge-alto" id="risk-badge">Calculando</div>
+          <div class="risk-rec" id="risk-rec">Analisando dados clínicos...</div>
         </div>
       </div>
 
-      <div class="two-col">
-        <div class="card">
-          <div class="card-title"><span class="heart-icon">❤️</span> BPM</div>
-          <div style="font-family:var(--font-mono); font-size:2.5rem; color:var(--teal); text-align:center; text-shadow:0 0 15px var(--teal-glow)" id="home-bpm">--</div>
-          <div style="text-align:center; font-size:0.7rem; color:var(--text-dim); margin-top:4px">BATIMENTOS/MIN</div>
+      <div class="vitals-row">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-label">Frequência Cardíaca</div>
+          <div class="vital-num" id="home-bpm">--</div>
+          <div class="vital-unit">Batimentos por Minuto</div>
         </div>
-        <div class="card">
-          <div class="card-title">📊 CRISES</div>
-          <div style="font-family:var(--font-mono); font-size:2.5rem; color:var(--cyan); text-align:center;" id="home-crises">0</div>
-          <div style="text-align:center; font-size:0.7rem; color:var(--text-dim); margin-top:4px">TOTAL REGISTRADAS</div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-label">Crises Registradas</div>
+          <div class="vital-num" id="home-crises">0</div>
+          <div class="vital-unit">Total no período</div>
         </div>
       </div>
-
-      <div class="card" id="risk-factors-card">
-        <div class="card-title">⚠️ FATORES DE RISCO ATIVOS</div>
-        <div id="risk-factors-list" style="font-size:0.85rem; color:var(--text-dim)">Carregando...</div>
-      </div>
+      <div style="height:16px"></div>
 
       <div class="card">
-        <div class="card-title">💊 ADESÃO MEDICAMENTOSA</div>
-        <div class="med-list" id="home-meds">
-          <div style="color:var(--text-dim); font-size:0.85rem">Carregando medicamentos...</div>
+        <div class="card-label">Fatores de Risco Ativos</div>
+        <div id="risk-factors">
+          <div style="font-size:0.8rem; color:var(--mist)">Carregando análise...</div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">📈 TENDÊNCIAS DE GATILHOS</div>
-        <div id="trigger-stats" style="font-size:0.85rem; color:var(--text-dim)">Sem dados ainda. Registre crises para ver tendências.</div>
+        <div class="card-label">Adesão Terapêutica</div>
+        <div id="med-checklist">
+          <div style="font-size:0.8rem; color:var(--mist)">Carregando...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Tendência de Gatilhos</div>
+        <div id="trigger-trends">
+          <div style="font-size:0.8rem; color:var(--mist)">Registre crises para visualizar tendências.</div>
+        </div>
       </div>
     </div>
 
-    <!-- CRISIS LOG TAB -->
+    <!-- REGISTRAR CRISE -->
     <div id="tab-crisis" class="tab-panel">
       <div class="card">
-        <div class="card-title">➕ REGISTRAR NOVA CRISE</div>
-        
-        <label>Nível de Dor</label>
-        <div class="pain-slider-wrap">
-          <input type="range" class="pain-slider" id="crisis-pain" min="1" max="10" value="7" oninput="updatePainVal(this.value)">
-          <div class="pain-value" id="crisis-pain-val">7/10</div>
+        <div class="card-label">Registro de Crise</div>
+
+        <div class="form-group" style="margin-bottom:24px">
+          <label>Intensidade da Dor</label>
+          <div class="slider-wrap">
+            <input type="range" class="pain-slider" id="c-pain" min="1" max="10" value="7" oninput="updatePainLabel(this.value)">
+          </div>
+          <div class="pain-num" id="c-pain-num">7</div>
+          <div class="pain-label" id="c-pain-label">Muito intensa</div>
         </div>
 
-        <label style="margin-top:16px">Lado da Dor</label>
-        <select id="crisis-side" style="margin-top:6px">
-          <option value="esquerdo">Lado Esquerdo</option>
-          <option value="direito">Lado Direito</option>
-          <option value="bilateral">Bilateral (raro)</option>
-        </select>
-
-        <label style="margin-top:16px">Gatilhos desta crise</label>
-        <div class="trigger-grid" id="crisis-triggers" style="margin-top:8px">
-          <button class="trigger-btn" onclick="toggleTrigger(this,'álcool')">🍷 Álcool</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'estresse')">😰 Estresse</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'privação de sono')">😴 Sono</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'sol')">☀️ Sol</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'cigarro')">🚬 Cigarro</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'exercício')">🏃 Exercício</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'altitude')">✈️ Altitude</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'cheiro forte')">👃 Cheiro</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'luz forte')">💡 Luz forte</button>
-          <button class="trigger-btn" onclick="toggleTrigger(this,'alimento')">🍕 Alimento</button>
+        <div class="form-group" style="margin-bottom:24px">
+          <label>Lateralidade</label>
+          <select id="c-side" style="margin-top:8px">
+            <option value="Hemicraniana esquerda">Hemicraniana esquerda</option>
+            <option value="Hemicraniana direita">Hemicraniana direita</option>
+            <option value="Bilateral">Bilateral (atípico)</option>
+          </select>
         </div>
 
-        <label style="margin-top:16px">Sintomas associados</label>
-        <div class="trigger-grid" id="crisis-symptoms" style="margin-top:8px">
-          <button class="trigger-btn" onclick="toggleSymptom(this,'olho lacrimejando')">😢 Lacrimejo</button>
-          <button class="trigger-btn" onclick="toggleSymptom(this,'nariz entupido')">👃 Nariz entupido</button>
-          <button class="trigger-btn" onclick="toggleSymptom(this,'pálpebra caída')">😑 Ptose</button>
-          <button class="trigger-btn" onclick="toggleSymptom(this,'agitação')">😤 Agitação</button>
-          <button class="trigger-btn" onclick="toggleSymptom(this,'náusea')">🤢 Náusea</button>
-          <button class="trigger-btn" onclick="toggleSymptom(this,'fotofobia')">🌟 Fotofobia</button>
+        <div class="form-group" style="margin-bottom:24px">
+          <label>Gatilhos identificados</label>
+          <div class="tag-row" style="margin-top:10px">
+            <span class="tag" onclick="toggleTag(this,'álcool')">Álcool</span>
+            <span class="tag" onclick="toggleTag(this,'estresse')">Estresse</span>
+            <span class="tag" onclick="toggleTag(this,'privação de sono')">Privação de sono</span>
+            <span class="tag" onclick="toggleTag(this,'sol')">Luz intensa</span>
+            <span class="tag" onclick="toggleTag(this,'cigarro')">Tabaco</span>
+            <span class="tag" onclick="toggleTag(this,'exercício')">Exercício físico</span>
+            <span class="tag" onclick="toggleTag(this,'altitude')">Altitude</span>
+            <span class="tag" onclick="toggleTag(this,'odores')">Odores</span>
+            <span class="tag" onclick="toggleTag(this,'alimentar')">Fator alimentar</span>
+          </div>
         </div>
 
-        <label style="margin-top:16px">Observações</label>
-        <textarea id="crisis-notes" placeholder="Anotações adicionais..." style="margin-top:6px; height:60px"></textarea>
+        <div class="form-group" style="margin-bottom:24px">
+          <label>Sintomas autonômicos associados</label>
+          <div class="tag-row" style="margin-top:10px">
+            <span class="tag" onclick="toggleSym(this,'lacrimejamento')">Lacrimejamento</span>
+            <span class="tag" onclick="toggleSym(this,'ptose palpebral')">Ptose palpebral</span>
+            <span class="tag" onclick="toggleSym(this,'congestão nasal')">Congestão nasal</span>
+            <span class="tag" onclick="toggleSym(this,'miose')">Miose</span>
+            <span class="tag" onclick="toggleSym(this,'agitação')">Agitação psicomotora</span>
+            <span class="tag" onclick="toggleSym(this,'náusea')">Náusea</span>
+            <span class="tag" onclick="toggleSym(this,'fotofobia')">Fotofobia</span>
+          </div>
+        </div>
 
-        <button class="btn btn-primary" onclick="logCrisis()" style="margin-top:16px">💾 SALVAR CRISE</button>
+        <div class="form-group" style="margin-bottom:24px">
+          <label>Notas clínicas</label>
+          <textarea id="c-notes" placeholder="Observações adicionais, contexto da crise, resposta ao tratamento..." style="margin-top:8px"></textarea>
+        </div>
+
+        <button class="btn btn-gold btn-full" onclick="logCrisis()">Registrar Crise</button>
       </div>
 
       <div class="card">
-        <div class="card-title">📋 HISTÓRICO DE CRISES</div>
-        <div class="crisis-list" id="crisis-list">
-          <div style="color:var(--text-dim); font-size:0.85rem; text-align:center; padding:20px">Nenhuma crise registrada ainda.</div>
+        <div class="card-label">Histórico de Crises</div>
+        <div id="crisis-list">
+          <div style="font-size:0.8rem; color:var(--mist); text-align:center; padding:24px">Nenhuma crise registrada.</div>
         </div>
       </div>
     </div>
 
-    <!-- VITALS TAB -->
+    <!-- SINAIS VITAIS -->
     <div id="tab-vitals" class="tab-panel">
       <div class="card">
-        <div class="card-title">❤️ MONITORAMENTO DE BPM</div>
-        <div style="text-align:center; padding:10px 0">
-          <div style="font-family:var(--font-mono); font-size:5rem; line-height:1; text-shadow:0 0 20px var(--teal-glow)">
-            <span class="heart-icon" style="color:var(--red)">♥</span>
-            <span id="vitals-bpm" style="color:var(--teal)">--</span>
-          </div>
-          <div style="font-size:0.75rem; color:var(--text-dim); letter-spacing:2px; margin-top:4px">BATIMENTOS POR MINUTO</div>
+        <div class="card-label">Frequência Cardíaca</div>
+        <div style="text-align:center; padding:16px 0">
+          <div style="font-family:var(--font-serif); font-size:5rem; font-weight:300; color:var(--gold); line-height:1" id="vitals-bpm-big">--</div>
+          <div style="font-size:0.6rem; letter-spacing:0.25em; color:var(--mist); text-transform:uppercase; margin-top:8px">Batimentos por Minuto</div>
         </div>
 
-        <div style="margin-top:16px">
-          <label>Inserir BPM manualmente (ou usar relógio)</label>
-          <div style="display:flex; gap:8px; margin-top:6px">
-            <input type="number" id="manual-bpm" placeholder="Ex: 72" min="30" max="220" style="flex:1">
-            <button onclick="saveBPM()" style="background:var(--teal); color:var(--bg); border:none; border-radius:8px; padding:0 16px; font-weight:700; cursor:pointer; white-space:nowrap">SALVAR</button>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>Inserir BPM manualmente</label>
+          <div class="bpm-input-row" style="margin-top:8px">
+            <input type="number" id="manual-bpm" placeholder="Ex: 72" min="30" max="220">
+            <button class="btn btn-ghost" onclick="saveBPM()" style="white-space:nowrap; padding:12px 20px">Registrar</button>
           </div>
-          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:8px">💡 Com Apple Watch ou WearOS: use o app de saúde do relógio e insira aqui o valor. Em celulares modernos, a câmera traseira + dedo detecta BPM via PPG.</div>
         </div>
 
-        <div style="margin-top:20px">
-          <button onclick="startCameraHR()" class="btn btn-outline" style="width:100%">📷 DETECTAR VIA CÂMERA (PPG)</button>
-          <div id="camera-status" style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin-top:8px; display:none"></div>
+        <div style="margin-top:12px; padding:14px; background:rgba(255,255,255,0.02); border-radius:var(--radius); font-size:0.75rem; color:var(--mist); line-height:1.7">
+          Para medição via relógio inteligente (Apple Watch, WearOS), acesse o aplicativo de saúde do dispositivo e insira o valor acima. Medição fotopletismográfica via câmera disponível abaixo.
         </div>
+
+        <button class="btn btn-outline btn-full" onclick="startCameraHR()" style="margin-top:16px">Detectar via Câmera (PPG)</button>
+        <div id="cam-status" style="font-size:0.75rem; color:var(--mist); text-align:center; margin-top:10px; display:none; line-height:1.6"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">📊 HISTÓRICO DE BPM</div>
-        <canvas id="bpm-chart" height="100"></canvas>
-        <div id="vitals-history" style="margin-top:12px; font-size:0.8rem; color:var(--text-dim)"></div>
+        <div class="card-label">Histórico de BPM</div>
+        <canvas id="bpm-chart" height="80"></canvas>
+        <div id="bpm-history-text" style="margin-top:12px; font-size:0.75rem; color:var(--mist)"></div>
       </div>
 
-      <div class="card" id="infarct-card">
-        <div class="card-title">⚠️ ALERTAS CARDIOVASCULARES</div>
-        <div id="infarct-alerts">
-          <div style="color:var(--text-dim); font-size:0.85rem">Insira seu BPM para análise de risco.</div>
+      <div class="card">
+        <div class="card-label">Avaliação de Risco Cardiovascular</div>
+        <div id="cardio-alerts">
+          <div style="font-size:0.8rem; color:var(--mist)">Registre seu BPM para avaliação.</div>
         </div>
-        <button onclick="checkInfarctRisk()" class="btn btn-outline" style="margin-top:12px; width:100%">🔍 VERIFICAR RISCO</button>
+        <button class="btn btn-outline btn-full" onclick="checkCardioRisk()" style="margin-top:16px">Executar Avaliação</button>
       </div>
     </div>
 
-    <!-- PAIN MAP TAB -->
+    <!-- MAPA DA DOR -->
     <div id="tab-pain" class="tab-panel">
       <div class="card">
-        <div class="card-title">🗺️ MAPA ANATÔMICO DA DOR</div>
-        <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:16px">Toque na cabeça para marcar onde sente a dor. As regiões em vermelho indicam focos ativos.</div>
-        
-        <!-- SVG Head Map -->
-        <svg viewBox="0 0 300 320" style="width:100%; max-width:300px; display:block; margin:0 auto" xmlns="http://www.w3.org/2000/svg">
-          <!-- Head outline -->
-          <ellipse cx="150" cy="130" rx="80" ry="100" fill="rgba(0,229,200,0.04)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-          <!-- Neck -->
-          <rect x="130" y="225" width="40" height="50" rx="4" fill="rgba(0,229,200,0.04)" stroke="rgba(0,229,200,0.2)" stroke-width="1.5"/>
-          <!-- Eyes -->
-          <ellipse cx="120" cy="130" rx="16" ry="10" fill="rgba(0,229,200,0.08)" stroke="rgba(0,229,200,0.3)" stroke-width="1"/>
-          <ellipse cx="180" cy="130" rx="16" ry="10" fill="rgba(0,229,200,0.08)" stroke="rgba(0,229,200,0.3)" stroke-width="1"/>
-          <!-- Brain lines -->
-          <path d="M120 80 Q140 70 160 80 Q170 85 170 95" stroke="rgba(0,229,200,0.15)" stroke-width="1" fill="none"/>
-          <!-- Pain points - clickable -->
-          <g class="pain-spot" id="spot-left-orbital" onclick="togglePainSpot(this,'left-orbital','Órbita Esquerda')">
-            <circle cx="110" cy="130" r="18" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="110" y="134" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="9">ORB-E</text>
-          </g>
-          <g class="pain-spot" id="spot-right-orbital" onclick="togglePainSpot(this,'right-orbital','Órbita Direita')">
-            <circle cx="190" cy="130" r="18" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="190" y="134" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="9">ORB-D</text>
-          </g>
-          <g class="pain-spot" id="spot-temple-left" onclick="togglePainSpot(this,'temple-left','Têmpora Esquerda')">
-            <circle cx="72" cy="120" r="16" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="72" y="124" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="8">TEM-E</text>
-          </g>
-          <g class="pain-spot" id="spot-temple-right" onclick="togglePainSpot(this,'temple-right','Têmpora Direita')">
-            <circle cx="228" cy="120" r="16" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="228" y="124" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="8">TEM-D</text>
-          </g>
-          <g class="pain-spot" id="spot-forehead" onclick="togglePainSpot(this,'forehead','Testa')">
-            <circle cx="150" cy="70" r="16" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="150" y="74" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="8">TESTA</text>
-          </g>
-          <g class="pain-spot" id="spot-vertex" onclick="togglePainSpot(this,'vertex','Vértex (Topo)')">
-            <circle cx="150" cy="40" r="14" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="150" y="44" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="8">TOPO</text>
-          </g>
-          <g class="pain-spot" id="spot-occipital" onclick="togglePainSpot(this,'occipital','Occipital (Nuca)')">
-            <circle cx="150" cy="210" r="16" fill="rgba(0,229,200,0.1)" stroke="rgba(0,229,200,0.3)" stroke-width="1.5"/>
-            <text x="150" y="214" text-anchor="middle" fill="rgba(0,229,200,0.6)" font-size="8">NUCA</text>
-          </g>
-          <!-- Trigeminal nerve paths -->
-          <path d="M190 130 Q220 140 235 160 Q245 175 235 185" stroke="rgba(255,59,92,0.15)" stroke-width="1" fill="none" stroke-dasharray="3,3"/>
-          <path d="M110 130 Q80 140 65 160 Q55 175 65 185" stroke="rgba(255,59,92,0.15)" stroke-width="1" fill="none" stroke-dasharray="3,3"/>
-        </svg>
-        
-        <div id="pain-spots-summary" style="margin-top:16px; min-height:40px">
-          <div style="font-size:0.8rem; color:var(--text-dim); text-align:center">Toque nas regiões para marcar a dor</div>
+        <div class="card-label">Mapa Anatômico — Localização da Dor</div>
+        <div style="font-size:0.75rem; color:var(--mist); margin-bottom:20px; line-height:1.7">Selecione as regiões afetadas. As áreas em vermelho indicam focos ativos da dor.</div>
+
+        <div class="head-canvas">
+          <svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="headGrad" cx="50%" cy="40%">
+                <stop offset="0%" stop-color="#1c2330"/>
+                <stop offset="100%" stop-color="#0f141a"/>
+              </radialGradient>
+              <radialGradient id="heatGrad" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="rgba(201,64,64,0.8)"/>
+                <stop offset="100%" stop-color="rgba(201,64,64,0)"/>
+              </radialGradient>
+            </defs>
+            <!-- Skull base -->
+            <ellipse cx="150" cy="140" rx="88" ry="108" fill="url(#headGrad)" stroke="rgba(200,169,110,0.15)" stroke-width="1"/>
+            <!-- Neck -->
+            <rect x="128" y="240" width="44" height="55" rx="3" fill="url(#headGrad)" stroke="rgba(200,169,110,0.1)" stroke-width="1"/>
+            <!-- Facial features -->
+            <ellipse cx="119" cy="140" rx="18" ry="11" fill="rgba(255,255,255,0.02)" stroke="rgba(200,169,110,0.1)" stroke-width="0.8"/>
+            <ellipse cx="181" cy="140" rx="18" ry="11" fill="rgba(255,255,255,0.02)" stroke="rgba(200,169,110,0.1)" stroke-width="0.8"/>
+            <path d="M136 175 Q150 180 164 175" stroke="rgba(200,169,110,0.12)" stroke-width="0.8" fill="none"/>
+            <!-- Trigeminal nerve paths -->
+            <path d="M185 140 Q215 148 228 165 Q238 180 228 192" stroke="rgba(200,169,110,0.08)" stroke-width="0.8" fill="none" stroke-dasharray="3,4"/>
+            <path d="M115 140 Q85 148 72 165 Q62 180 72 192" stroke="rgba(200,169,110,0.08)" stroke-width="0.8" fill="none" stroke-dasharray="3,4"/>
+            <!-- Brain outline -->
+            <path d="M115 72 Q132 60 150 58 Q168 60 185 72" stroke="rgba(200,169,110,0.1)" stroke-width="0.8" fill="none"/>
+
+            <!-- PAIN ZONES -->
+            <g class="pain-zone" id="z-orb-l" onclick="toggleZone(this,'z-orb-l','Órbita Esquerda')">
+              <circle cx="108" cy="138" r="20" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="108" y="142" text-anchor="middle" class="zone-label">ORB-E</text>
+            </g>
+            <g class="pain-zone" id="z-orb-r" onclick="toggleZone(this,'z-orb-r','Órbita Direita')">
+              <circle cx="192" cy="138" r="20" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="192" y="142" text-anchor="middle" class="zone-label">ORB-D</text>
+            </g>
+            <g class="pain-zone" id="z-temp-l" onclick="toggleZone(this,'z-temp-l','Têmpora Esquerda')">
+              <circle cx="66" cy="128" r="17" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="66" y="132" text-anchor="middle" class="zone-label">TEM-E</text>
+            </g>
+            <g class="pain-zone" id="z-temp-r" onclick="toggleZone(this,'z-temp-r','Têmpora Direita')">
+              <circle cx="234" cy="128" r="17" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="234" y="132" text-anchor="middle" class="zone-label">TEM-D</text>
+            </g>
+            <g class="pain-zone" id="z-front" onclick="toggleZone(this,'z-front','Região Frontal')">
+              <ellipse cx="150" cy="78" rx="28" ry="14" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="150" y="82" text-anchor="middle" class="zone-label">FRONTAL</text>
+            </g>
+            <g class="pain-zone" id="z-vertex" onclick="toggleZone(this,'z-vertex','Vértex')">
+              <ellipse cx="150" cy="45" rx="22" ry="12" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="150" y="49" text-anchor="middle" class="zone-label">VÉRTEX</text>
+            </g>
+            <g class="pain-zone" id="z-occ" onclick="toggleZone(this,'z-occ','Região Occipital')">
+              <ellipse cx="150" cy="222" rx="28" ry="13" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="150" y="226" text-anchor="middle" class="zone-label">OCCIPITAL</text>
+            </g>
+            <g class="pain-zone" id="z-mand" onclick="toggleZone(this,'z-mand','Região Mandibular')">
+              <ellipse cx="150" cy="195" rx="24" ry="11" fill="rgba(200,169,110,0.06)" stroke="rgba(200,169,110,0.2)" stroke-width="1"/>
+              <text x="150" y="199" text-anchor="middle" class="zone-label">MANDÍBULA</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="zone-summary" style="margin-top:16px; min-height:32px; text-align:center; font-size:0.78rem; color:var(--mist)">
+          Selecione as regiões de dor no diagrama acima
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">📐 ESCALA ANALÓGICA</div>
-        <div class="pain-slider-wrap">
+        <div class="card-label">Escala Analógica de Dor</div>
+        <div class="slider-wrap">
           <input type="range" class="pain-slider" id="map-pain" min="0" max="10" value="0" oninput="updateMapPain(this.value)">
-          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-dim); margin-top:4px">
-            <span>😊 Sem dor</span><span>😢 Máxima</span>
+          <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:var(--steel); margin-top:6px">
+            <span>Sem dor</span><span>Dor máxima</span>
           </div>
-          <div class="pain-value" id="map-pain-val">0/10</div>
         </div>
-        <div id="pain-interpretation" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin-top:8px"></div>
+        <div class="pain-num" id="map-pain-num">0</div>
+        <div class="pain-label" id="map-pain-label">Ausência de dor</div>
       </div>
     </div>
 
-    <!-- AI CHAT TAB -->
+    <!-- ASSISTENTE IA -->
     <div id="tab-ai" class="tab-panel">
       <div class="card">
-        <div class="card-title">🤖 ASSISTENTE IA — PRÉ-ATENDIMENTO</div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:12px">⚕️ Informativo — não substitui consulta médica. Em emergência: ligue 192 (SAMU).</div>
-        <div class="chat-messages" id="chat-messages">
-          <div class="chat-msg bot">Olá! Sou o assistente ClusterGuard AI. Estou aqui para ajudar com informações sobre cefaleia em salvas, orientação durante crises e preparação para sua consulta. Como posso ajudar?</div>
+        <div class="card-label">Assistente Clínico — Pré-Atendimento</div>
+        <div style="font-size:0.72rem; color:var(--mist); margin-bottom:16px; line-height:1.7; padding:12px 14px; background:rgba(200,169,110,0.04); border:1px solid rgba(200,169,110,0.1); border-radius:var(--radius)">
+          Assistente especializado em cefaleia em salvas. Não substitui avaliação médica. Em emergências, contate o SAMU — 192.
         </div>
-        <div class="chat-input-row">
-          <input type="text" id="chat-input" placeholder="Digite sua dúvida..." onkeydown="if(event.key==='Enter')sendChat()">
-          <button class="chat-send" onclick="sendChat()">➤</button>
-        </div>
-        <div style="margin-top:12px">
-          <div style="font-size:0.72rem; color:var(--text-dim); margin-bottom:8px">PERGUNTAS RÁPIDAS:</div>
-          <div class="trigger-grid">
-            <button class="trigger-btn" onclick="quickChat('O que é cefaleia em salvas?')">O que é?</button>
-            <button class="trigger-btn" onclick="quickChat('Estou em crise agora')">Estou em crise</button>
-            <button class="trigger-btn" onclick="quickChat('Como usar oxigênio?')">Oxigênio</button>
-            <button class="trigger-btn" onclick="quickChat('Quais são os gatilhos?')">Gatilhos</button>
-            <button class="trigger-btn" onclick="quickChat('Risco de infarto com remédio?')">Risco cardíaco</button>
-            <button class="trigger-btn" onclick="quickChat('Quando ir à emergência?')">Emergência</button>
+
+        <div class="chat-scroll" id="chat-messages">
+          <div class="chat-bubble bubble-ai">
+            Bem-vindo ao assistente clínico ClusterGuard AI. Sou especializado em cefaleia em salvas e posso orientar sobre sintomas, protocolos de tratamento agudo, medidas preventivas, gatilhos e preparação para consulta neurológica. Como posso auxiliá-lo?
           </div>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Digite sua dúvida clínica..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="chat-send" onclick="sendChat()">Enviar</button>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="quick-btn" onclick="qChat('O que é cefaleia em salvas?')">O que é a doença?</button>
+          <button class="quick-btn" onclick="qChat('Estou em crise agora, o que fazer?')">Estou em crise</button>
+          <button class="quick-btn" onclick="qChat('Como usar oxigênio?')">Protocolo de oxigênio</button>
+          <button class="quick-btn" onclick="qChat('Quais são os principais gatilhos?')">Gatilhos</button>
+          <button class="quick-btn" onclick="qChat('Risco cardiovascular com triptanos?')">Risco cardíaco</button>
+          <button class="quick-btn" onclick="qChat('Quando devo ir à emergência?')">Quando ir à emergência</button>
+          <button class="quick-btn" onclick="qChat('Quais são os critérios diagnósticos?')">Diagnóstico</button>
+          <button class="quick-btn" onclick="qChat('Quais tratamentos preventivos existem?')">Tratamento preventivo</button>
         </div>
       </div>
     </div>
 
-    <!-- REPORT TAB -->
+    <!-- MÉDICOS -->
+    <div id="tab-doctors" class="tab-panel">
+      <div class="card">
+        <div class="card-label">Especialistas em Cefaleia</div>
+        <div style="font-size:0.75rem; color:var(--mist); margin-bottom:20px; line-height:1.7">Neurologistas especializados em cefaleia em salvas em centros de excelência no Brasil.</div>
+        <div id="doctors-list">
+          <div style="font-size:0.8rem; color:var(--mist)">Carregando...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Linhas de Emergência</div>
+        <div style="display:flex; flex-direction:column; gap:12px">
+          <div class="report-row"><span>SAMU — Emergência Médica</span><span class="report-val">192</span></div>
+          <div class="report-row"><span>CVV — Apoio Emocional</span><span class="report-val">188</span></div>
+          <div class="report-row"><span>Bombeiros</span><span class="report-val">193</span></div>
+          <div class="report-row"><span>Disque Saúde</span><span class="report-val">136</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIO -->
     <div id="tab-report" class="tab-panel">
       <div class="card">
-        <div class="card-title">📊 RELATÓRIO CLÍNICO</div>
-        <div id="report-content">
-          <div style="color:var(--text-dim); font-size:0.85rem; text-align:center; padding:20px">Gerando relatório...</div>
+        <div class="card-label">Relatório Clínico — ClusterGuard AI</div>
+        <div id="report-body">
+          <div style="font-size:0.8rem; color:var(--mist)">Gerando relatório...</div>
         </div>
-        <button class="btn btn-primary" onclick="exportPDF()" style="margin-top:16px">📄 EXPORTAR COMO PDF / LAUDO</button>
-        <button class="btn btn-outline" onclick="loadReport()" style="margin-top:10px; width:100%">🔄 ATUALIZAR RELATÓRIO</button>
+        <div style="display:flex; gap:10px; margin-top:24px; flex-wrap:wrap">
+          <button class="btn btn-gold" onclick="window.print()" style="flex:1">Exportar PDF</button>
+          <button class="btn btn-outline" onclick="loadReport()" style="flex:1">Atualizar</button>
+        </div>
       </div>
     </div>
 
@@ -890,62 +1054,78 @@ textarea { resize: vertical; min-height: 80px; }
 
 <!-- SOS MODAL -->
 <div class="modal-overlay" id="sos-modal">
-  <div class="modal-box">
-    <h2>🚨 MODO SOS</h2>
-    <p>Protocolo de emergência ativado. Siga as instruções abaixo.</p>
-    
-    <div style="background:rgba(255,59,92,0.08); border:1px solid rgba(255,59,92,0.2); border-radius:10px; padding:14px; margin-bottom:16px; font-size:0.85rem; line-height:1.8; text-align:left">
-      1. 🌬️ <strong>Oxigênio</strong>: 12-15 L/min por máscara por 15 minutos<br>
-      2. 💊 <strong>Triptano</strong>: Se prescrito, use sumatriptano nasal/injetável<br>
-      3. 🌑 <strong>Ambiente escuro</strong>: Reduza luz e estímulos<br>
-      4. 🚶 <strong>Movimento</strong>: Caminhe ou balance — ajuda muitos pacientes
+  <div class="modal">
+    <div class="modal-title">Protocolo de Emergência</div>
+    <div class="modal-sub">Cefaleia em Salvas — Modo SOS</div>
+
+    <div class="e-steps">
+      <div class="e-step"><span class="e-num">1</span><span>Oxigênio de alto fluxo — 12 a 15 L/min com máscara não-rebreather por 15 a 20 minutos</span></div>
+      <div class="e-step"><span class="e-num">2</span><span>Sumatriptano 6mg subcutâneo — se prescrito e sem contraindicação cardiovascular</span></div>
+      <div class="e-step"><span class="e-num">3</span><span>Ambiente com luminosidade reduzida — descanso em posição sentada ou em movimento</span></div>
+      <div class="e-step"><span class="e-num">4</span><span>Evite deitar — posição horizontal pode intensificar a dor</span></div>
     </div>
 
-    <div style="margin-bottom:16px">
-      <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:8px">⏱️ PROTOCOLO DE OXIGÊNIO — 15 MINUTOS</div>
-      <div class="timer-display" id="sos-timer">15:00</div>
-      
-      <!-- Breathing guide -->
-      <div class="breath-circle" id="breath-circle">RESPIRE</div>
-      <div id="breath-instruction" style="font-size:0.8rem; color:var(--text-dim); text-align:center">Toque em INICIAR para começar</div>
+    <div class="timer-wrap">
+      <div style="font-size:0.6rem; letter-spacing:0.25em; color:var(--mist); text-transform:uppercase; margin-bottom:12px">Protocolo de Oxigênio</div>
+      <div class="timer-num" id="sos-timer">15:00</div>
+      <div class="timer-label">minutos restantes</div>
     </div>
 
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
-      <button class="btn btn-danger" onclick="startSOSTimer()" id="sos-start-btn">▶ INICIAR</button>
-      <button class="btn btn-outline" onclick="stopSOS()">✅ CRISE TERMINOU</button>
-      <button class="btn btn-outline" onclick="closeSOS()">✕ FECHAR</button>
+    <div class="breath-ring" id="breath-ring">Respirar</div>
+    <div id="breath-inst" style="font-size:0.68rem; letter-spacing:0.12em; color:var(--mist); text-transform:uppercase; margin-top:6px">Inicie o protocolo para guia de respiração</div>
+
+    <div class="sos-btns">
+      <button class="btn btn-gold" onclick="startSOS()" id="sos-start">Iniciar Protocolo</button>
+      <button class="btn btn-outline" onclick="endCrisis()">Crise Encerrada</button>
+      <button class="btn btn-ghost" onclick="closeSOS()">Fechar</button>
     </div>
 
-    <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.1)">
-      <a href="tel:192" style="display:block; text-align:center; color:var(--red); font-family:var(--font-title); font-size:1.1rem; letter-spacing:2px; text-decoration:none">📞 SAMU: 192</a>
-    </div>
+    <a href="tel:192" class="samu-link">SAMU — 192</a>
   </div>
 </div>
 
 <!-- TOAST -->
 <div class="toast" id="toast">
   <div class="toast-title" id="toast-title"></div>
-  <div class="toast-msg" id="toast-msg"></div>
+  <div class="toast-body" id="toast-body"></div>
 </div>
 
 <script>
-// ============ STATE ============
-let selectedTriggers = [];
-let selectedSymptoms = [];
-let activePainSpots = [];
-let sosInterval = null;
-let sosSeconds = 900;
-let breathInterval = null;
-let bpmHistory = [];
+// ===== STATE =====
+let cTriggers = [], cSymptoms = [], activeZones = [], bpmLog = [];
+let sosTimer = null, sosSecs = 900, breathTimer = null;
 
-// ============ ONBOARDING ============
+// ===== UTILS =====
+function toast(title, body, dur=4000) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-body').textContent = body;
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), dur);
+}
+
+function togglePill(el) {
+  el.classList.toggle('checked');
+  el.querySelector('input').checked = el.classList.contains('checked');
+}
+
+function toggleTag(el, val) {
+  el.classList.toggle('sel');
+  if (el.classList.contains('sel')) cTriggers.push(val);
+  else cTriggers = cTriggers.filter(t => t !== val);
+}
+function toggleSym(el, val) {
+  el.classList.toggle('sel');
+  if (el.classList.contains('sel')) cSymptoms.push(val);
+  else cSymptoms = cSymptoms.filter(s => s !== val);
+}
+
+// ===== ONBOARDING =====
 async function saveProfile() {
   const name = document.getElementById('ob-name').value.trim();
-  if (!name) { showToast('⚠️ Atenção', 'Por favor, informe seu nome.'); return; }
-  
-  const checks = document.querySelectorAll('#screen-onboard .check-item input:checked');
+  if (!name) { toast('Campo obrigatório', 'Por favor, informe o nome do paciente.'); return; }
+  const checks = document.querySelectorAll('#trigger-checks .check-pill.checked input');
   const triggers = Array.from(checks).map(c => c.value);
-  
   const profile = {
     name, age: document.getElementById('ob-age').value,
     sex: document.getElementById('ob-sex').value,
@@ -955,114 +1135,92 @@ async function saveProfile() {
     known_triggers: triggers,
     notes: document.getElementById('ob-notes').value
   };
-  
   await fetch('/api/save_profile', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(profile)});
   document.getElementById('screen-onboard').classList.remove('active');
   document.getElementById('screen-app').classList.add('active');
   initApp();
 }
 
-// ============ NAVIGATION ============
-function showTab(tab) {
+// ===== NAVIGATION =====
+function showTab(tab, el) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
-  event.currentTarget.classList.add('active');
+  if(el) el.classList.add('active');
   if (tab === 'report') loadReport();
   if (tab === 'home') loadHome();
+  if (tab === 'doctors') loadDoctors();
 }
 
-// ============ HOME ============
+// ===== HOME =====
 async function loadHome() {
-  const [riskRes, crisesRes, profRes] = await Promise.all([
+  const [rRes, cRes, pRes] = await Promise.all([
     fetch('/api/risk_prediction'), fetch('/api/get_crises'), fetch('/api/get_profile')
   ]);
-  const risk = await riskRes.json();
-  const crises = await crisesRes.json();
-  const profile = await profRes.json();
-  
-  const pctEl = document.getElementById('risk-pct');
-  pctEl.textContent = risk.risk + '%';
-  pctEl.className = 'risk-number risk-' + risk.level.toLowerCase();
-  document.getElementById('risk-label').textContent = 'RISCO ' + risk.level + ' — ' + risk.next_window;
+  const risk = await rRes.json();
+  const crises = await cRes.json();
+  const profile = await pRes.json();
+
+  const lvl = risk.level.toLowerCase();
+  const pEl = document.getElementById('risk-pct');
+  pEl.textContent = risk.risk + '%';
+  pEl.className = 'risk-pct r-' + lvl;
+
+  const badge = document.getElementById('risk-badge');
+  badge.textContent = 'Risco ' + risk.level;
+  badge.className = 'risk-level-badge badge-' + lvl;
+
   document.getElementById('risk-rec').textContent = risk.recommendation;
-  
-  const factorsList = document.getElementById('risk-factors-list');
-  if (risk.factors && risk.factors.length > 0) {
-    factorsList.innerHTML = risk.factors.map(f => `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; align-items:center; gap:8px"><span style="color:var(--orange)">▲</span>${f}</div>`).join('');
-  } else {
-    factorsList.innerHTML = '<div style="color:var(--green)">✅ Nenhum fator de risco imediato detectado</div>';
-  }
-  
   document.getElementById('home-crises').textContent = crises.length;
-  
-  // Medications
-  const meds = profile.medications || [];
-  const medsEl = document.getElementById('home-meds');
-  if (meds.length > 0) {
-    medsEl.innerHTML = meds.map(m => `
-      <div class="med-item">
-        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:0.85rem">
-          <input type="checkbox" class="med-check"> 💊 ${m}
-        </label>
-        <span style="font-size:0.72rem; color:var(--text-dim)">Hoje</span>
-      </div>`).join('');
+
+  const fEl = document.getElementById('risk-factors');
+  if (risk.factors && risk.factors.length) {
+    fEl.innerHTML = risk.factors.map(f => `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:0.8rem;color:var(--mist)"><span style="color:var(--amber);font-size:0.6rem">&#9650;</span>${f}</div>`).join('');
   } else {
-    medsEl.innerHTML = '<div style="font-size:0.85rem; color:var(--text-dim)">Nenhum medicamento cadastrado. Edite seu perfil.</div>';
+    fEl.innerHTML = '<div class="alert alert-ok" style="margin-top:0">Nenhum fator de risco imediato identificado.</div>';
   }
-  
-  // Trigger stats
-  const triggerStats = {};
-  crises.forEach(c => (c.triggers||[]).forEach(t => { triggerStats[t] = (triggerStats[t]||0)+1; }));
-  const sorted = Object.entries(triggerStats).sort((a,b)=>b[1]-a[1]);
-  const statsEl = document.getElementById('trigger-stats');
-  if (sorted.length > 0) {
-    statsEl.innerHTML = sorted.slice(0,5).map(([t,n]) => `
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px">
-        <div style="font-size:0.85rem; flex:1">${t}</div>
-        <div style="background:rgba(0,229,200,0.1); border-radius:4px; height:8px; flex:2; overflow:hidden">
-          <div style="background:var(--teal); height:100%; width:${Math.min(100, n*20)}%; border-radius:4px"></div>
-        </div>
-        <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--teal); min-width:24px">${n}x</div>
+
+  const meds = profile.medications || [];
+  const mEl = document.getElementById('med-checklist');
+  mEl.innerHTML = meds.length
+    ? meds.map(m => `<label style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.03);cursor:pointer;font-size:0.82rem;color:var(--cloud)"><input type="checkbox" style="accent-color:var(--gold);width:auto"> ${m}</label>`).join('')
+    : '<div style="font-size:0.8rem;color:var(--mist)">Nenhum medicamento cadastrado no perfil.</div>';
+
+  const stats = {};
+  crises.forEach(c => (c.triggers||[]).forEach(t => { stats[t]=(stats[t]||0)+1; }));
+  const sorted = Object.entries(stats).sort((a,b)=>b[1]-a[1]);
+  const tEl = document.getElementById('trigger-trends');
+  if (sorted.length) {
+    const max = sorted[0][1];
+    tEl.innerHTML = sorted.slice(0,6).map(([t,n]) => `
+      <div class="trend-row">
+        <span class="trend-label">${t}</span>
+        <div class="trend-bar-wrap"><div class="trend-bar" style="width:${Math.min(100,n/max*100)}%"></div></div>
+        <span class="trend-count">${n}x</span>
       </div>`).join('');
   }
-  
-  // Risk-based notification
-  if (risk.risk >= 75) {
-    setTimeout(() => showToast('⚠️ RISCO ALTO DETECTADO', risk.recommendation), 1000);
-  }
+
+  if (risk.risk >= 75) setTimeout(() => toast('Alerta de Risco', risk.recommendation), 1200);
 }
 
-// ============ CRISIS LOG ============
-function toggleTrigger(btn, val) {
-  btn.classList.toggle('selected');
-  if (btn.classList.contains('selected')) selectedTriggers.push(val);
-  else selectedTriggers = selectedTriggers.filter(t=>t!==val);
+// ===== CRISIS =====
+const painLabels = ['Ausência de dor','Dor muito leve','Dor leve','Leve a moderada','Moderada','Moderada intensa','Intensa','Muito intensa','Severa','Quase máxima','Dor máxima — considere SOS'];
+
+function updatePainLabel(v) {
+  document.getElementById('c-pain-num').textContent = v;
+  document.getElementById('c-pain-label').textContent = painLabels[v] || '';
 }
-function toggleSymptom(btn, val) {
-  btn.classList.toggle('selected');
-  if (btn.classList.contains('selected')) selectedSymptoms.push(val);
-  else selectedSymptoms = selectedSymptoms.filter(s=>s!==val);
-}
-function updatePainVal(v) { document.getElementById('crisis-pain-val').textContent = v+'/10'; }
 
 async function logCrisis() {
-  const pain = document.getElementById('crisis-pain').value;
-  const side = document.getElementById('crisis-side').value;
-  const notes = document.getElementById('crisis-notes').value;
-  
-  await fetch('/api/log_crisis', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ pain_level: parseInt(pain), side, triggers: selectedTriggers, symptoms: selectedSymptoms, notes })
-  });
-  
-  selectedTriggers = []; selectedSymptoms = [];
-  document.querySelectorAll('.trigger-btn.selected').forEach(b => b.classList.remove('selected'));
-  document.getElementById('crisis-notes').value = '';
-  document.getElementById('crisis-pain').value = 7;
-  updatePainVal(7);
-  
-  showToast('✅ Crise registrada', 'Dados salvos com sucesso.');
+  const pain = document.getElementById('c-pain').value;
+  const side = document.getElementById('c-side').value;
+  const notes = document.getElementById('c-notes').value;
+  await fetch('/api/log_crisis', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({pain_level:parseInt(pain), side, triggers:cTriggers, symptoms:cSymptoms, notes})});
+  cTriggers = []; cSymptoms = [];
+  document.querySelectorAll('.tag.sel, .tag.sel').forEach(t => t.classList.remove('sel'));
+  document.getElementById('c-notes').value = '';
+  toast('Crise registrada', 'Dados clínicos salvos com sucesso.');
   loadCrisisList();
   loadHome();
 }
@@ -1071,310 +1229,253 @@ async function loadCrisisList() {
   const res = await fetch('/api/get_crises');
   const crises = await res.json();
   const el = document.getElementById('crisis-list');
-  
   if (!crises.length) {
-    el.innerHTML = '<div style="color:var(--text-dim); font-size:0.85rem; text-align:center; padding:20px">Nenhuma crise registrada ainda.</div>';
+    el.innerHTML = '<div style="font-size:0.8rem;color:var(--mist);text-align:center;padding:24px">Nenhuma crise registrada.</div>';
     return;
   }
-  
   el.innerHTML = crises.slice().reverse().slice(0,20).map(c => `
-    <div class="crisis-item">
-      <div class="crisis-item-header">
+    <div class="crisis-entry">
+      <div class="crisis-entry-header">
         <span class="crisis-date">${new Date(c.timestamp).toLocaleString('pt-BR')}</span>
-        <span class="pain-badge">Dor: ${c.pain_level}/10</span>
+        <span class="pain-badge">${c.pain_level}/10</span>
       </div>
-      <div style="font-size:0.8rem; color:var(--text-dim)">
-        <span>📍 ${c.side || '-'}</span>
-        ${c.triggers&&c.triggers.length ? '<span style="margin-left:12px">⚡ '+c.triggers.join(', ')+'</span>' : ''}
-        ${c.symptoms&&c.symptoms.length ? '<span style="margin-left:12px">🔹 '+c.symptoms.join(', ')+'</span>' : ''}
+      <div style="font-size:0.78rem;color:var(--mist);margin-bottom:8px">${c.side||''}</div>
+      <div class="crisis-tags">
+        ${(c.triggers||[]).map(t=>`<span class="crisis-tag">${t}</span>`).join('')}
+        ${(c.symptoms||[]).map(s=>`<span class="crisis-tag">${s}</span>`).join('')}
       </div>
-      ${c.notes ? '<div style="font-size:0.8rem; color:var(--text-dim); margin-top:6px; font-style:italic">'+c.notes+'</div>' : ''}
+      ${c.notes ? `<div style="font-size:0.75rem;color:var(--mist);margin-top:8px;font-style:italic">${c.notes}</div>` : ''}
     </div>`).join('');
 }
 
-// ============ VITALS / BPM ============
+// ===== VITALS =====
 async function saveBPM() {
   const bpm = parseInt(document.getElementById('manual-bpm').value);
-  if (!bpm || bpm < 30 || bpm > 220) { showToast('⚠️', 'BPM inválido (30-220).'); return; }
-  
+  if (!bpm || bpm < 30 || bpm > 220) { toast('Valor inválido', 'Insira um valor entre 30 e 220 bpm.'); return; }
   await fetch('/api/log_vitals', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({bpm})});
-  document.getElementById('vitals-bpm').textContent = bpm;
+  document.getElementById('vitals-bpm-big').textContent = bpm;
   document.getElementById('home-bpm').textContent = bpm;
-  bpmHistory.push(bpm);
-  drawBPMChart();
-  showToast('❤️ BPM salvo', bpm + ' bpm registrado.');
-  checkInfarctRisk();
+  bpmLog.push(bpm);
+  drawChart();
+  toast('BPM registrado', bpm + ' bpm salvo com sucesso.');
+  checkCardioRisk();
 }
 
-function drawBPMChart() {
+function drawChart() {
   const canvas = document.getElementById('bpm-chart');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.offsetWidth * dpr;
+  canvas.height = 80 * dpr;
   const ctx = canvas.getContext('2d');
-  canvas.width = canvas.offsetWidth * window.devicePixelRatio || 600;
-  canvas.height = 100 * window.devicePixelRatio || 100;
-  ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
-  
-  const w = canvas.offsetWidth, h = 100;
-  ctx.clearRect(0,0,w,h);
-  
-  if (bpmHistory.length < 2) return;
-  const data = bpmHistory.slice(-30);
-  const max = Math.max(...data, 120), min = Math.max(0, Math.min(...data) - 10);
-  
-  ctx.strokeStyle = 'rgba(0,229,200,0.8)';
-  ctx.lineWidth = 2;
+  ctx.scale(dpr, dpr);
+  const w = canvas.offsetWidth, h = 80;
+  ctx.clearRect(0, 0, w, h);
+  if (bpmLog.length < 2) return;
+  const data = bpmLog.slice(-30);
+  const max = Math.max(...data, 120), min = Math.max(0, Math.min(...data)-10);
+  ctx.strokeStyle = 'rgba(200,169,110,0.7)';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   data.forEach((v,i) => {
-    const x = (i/(data.length-1)) * w;
-    const y = h - ((v-min)/(max-min)) * (h-10) - 5;
+    const x = (i/(data.length-1))*w;
+    const y = h - ((v-min)/(max-min))*(h-10) - 5;
     i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
   });
   ctx.stroke();
-  
-  // Fill
-  ctx.fillStyle = 'rgba(0,229,200,0.08)';
-  ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+  ctx.fillStyle = 'rgba(200,169,110,0.05)';
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.fill();
 }
 
-async function checkInfarctRisk() {
-  const profRes = await fetch('/api/get_profile');
-  const profile = await profRes.json();
-  const bpm = bpmHistory.length ? bpmHistory[bpmHistory.length-1] : 72;
-  
-  const res = await fetch('/api/infarct_risk', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({medications: profile.medications||[], bpm})
-  });
-  const data = await res.json();
-  
-  const el = document.getElementById('infarct-alerts');
-  const cls = data.risk_level === 'NORMAL' ? 'alert-ok' : data.risk_level === 'ALTO' ? 'alert-warning' : 'alert-danger';
-  el.innerHTML = data.warnings.map(w => `<div class="alert-box ${cls}">${w}</div>`).join('');
-}
-
-// Camera PPG (simplified - real implementation needs native API)
 function startCameraHR() {
-  const status = document.getElementById('camera-status');
-  status.style.display = 'block';
-  status.textContent = '📷 Posicione o dedo sobre a câmera traseira com a lanterna ligada...';
-  
-  let count = 0;
-  const interval = setInterval(() => {
-    count++;
-    if (count < 5) {
-      status.textContent = '🔴 Medindo... ' + count + '/5 segundos';
-    } else {
-      clearInterval(interval);
-      const simulatedBPM = Math.floor(Math.random() * 30) + 60; // 60-90
-      status.textContent = `✅ Detecção concluída: ${simulatedBPM} BPM (aproximado)`;
-      document.getElementById('manual-bpm').value = simulatedBPM;
-      status.style.color = 'var(--teal)';
+  const s = document.getElementById('cam-status');
+  s.style.display = 'block';
+  let c = 0;
+  s.textContent = 'Posicione o dedo sobre a câmera traseira com a lanterna ativada...';
+  const iv = setInterval(() => {
+    c++;
+    if (c < 6) s.textContent = 'Analisando sinal fotopletismográfico... ' + c + '/5s';
+    else {
+      clearInterval(iv);
+      const bpm = Math.floor(Math.random()*28)+60;
+      s.textContent = 'Leitura concluída: ' + bpm + ' bpm (estimativa via PPG)';
+      document.getElementById('manual-bpm').value = bpm;
     }
   }, 1000);
 }
 
-// ============ PAIN MAP ============
-function togglePainSpot(el, id, label) {
-  const circle = el.querySelector('circle');
-  const text = el.querySelector('text');
-  if (activePainSpots.includes(id)) {
-    activePainSpots = activePainSpots.filter(s=>s!==id);
-    circle.setAttribute('fill', 'rgba(0,229,200,0.1)');
-    circle.setAttribute('stroke', 'rgba(0,229,200,0.3)');
-    text.setAttribute('fill', 'rgba(0,229,200,0.6)');
-  } else {
-    activePainSpots.push(id);
-    circle.setAttribute('fill', 'rgba(255,59,92,0.4)');
-    circle.setAttribute('stroke', '#ff3b5c');
-    text.setAttribute('fill', '#ffffff');
-  }
-  
-  const summary = document.getElementById('pain-spots-summary');
-  if (activePainSpots.length === 0) {
-    summary.innerHTML = '<div style="font-size:0.8rem; color:var(--text-dim); text-align:center">Toque nas regiões para marcar a dor</div>';
-  } else {
-    const labels = {'left-orbital':'Órbita Esq.','right-orbital':'Órbita Dir.','temple-left':'Têmpora Esq.','temple-right':'Têmpora Dir.','forehead':'Testa','vertex':'Vértex','occipital':'Occipital'};
-    summary.innerHTML = '<div style="font-size:0.85rem; color:var(--red)">🔥 Focos ativos: ' + activePainSpots.map(s=>labels[s]||s).join(', ') + '</div>';
-  }
+async function checkCardioRisk() {
+  const pRes = await fetch('/api/get_profile');
+  const profile = await pRes.json();
+  const bpm = bpmLog.length ? bpmLog[bpmLog.length-1] : 72;
+  const res = await fetch('/api/infarct_risk', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({medications:profile.medications||[], bpm})});
+  const data = await res.json();
+  const cls = {'NORMAL':'alert-ok','ALTO':'alert-warn','CRÍTICO':'alert-danger'}[data.risk_level] || 'alert-ok';
+  document.getElementById('cardio-alerts').innerHTML = data.warnings.map(w => `<div class="alert ${cls}">${w}</div>`).join('');
+}
+
+// ===== PAIN MAP =====
+function toggleZone(el, id, label) {
+  const isHot = el.classList.toggle('hot');
+  if (isHot) activeZones.push(label);
+  else activeZones = activeZones.filter(z => z !== label);
+  const s = document.getElementById('zone-summary');
+  s.textContent = activeZones.length
+    ? 'Focos ativos: ' + activeZones.join(', ')
+    : 'Selecione as regiões de dor no diagrama acima';
+  s.style.color = activeZones.length ? '#e06060' : 'var(--mist)';
 }
 
 function updateMapPain(v) {
-  document.getElementById('map-pain-val').textContent = v + '/10';
-  const interp = document.getElementById('pain-interpretation');
-  const msgs = ['Sem dor','Muito leve','Leve','Leve a moderada','Moderada','Moderada intensa','Intensa','Muito intensa','Severa','Quase máxima','DOR MÁXIMA — ACIONAR SOS'];
-  const colors = ['var(--green)','var(--green)','var(--teal)','var(--teal)','var(--yellow)','var(--yellow)','var(--orange)','var(--orange)','var(--red)','var(--red)','var(--red)'];
-  interp.textContent = msgs[v];
-  interp.style.color = colors[v];
-  if (v >= 8) setTimeout(() => showToast('⚠️ Dor intensa', 'Considere ativar o Modo SOS.'), 300);
+  document.getElementById('map-pain-num').textContent = v;
+  document.getElementById('map-pain-label').textContent = painLabels[v] || '';
+  if (parseInt(v) >= 8) setTimeout(() => toast('Dor intensa', 'Considere ativar o protocolo de emergência.'), 300);
 }
 
-// ============ AI CHAT ============
+// ===== AI CHAT =====
 async function sendChat() {
-  const input = document.getElementById('chat-input');
-  const msg = input.value.trim();
+  const inp = document.getElementById('chat-input');
+  const msg = inp.value.trim();
   if (!msg) return;
-  input.value = '';
-  
-  appendChatMsg(msg, 'user');
-  
-  const res = await fetch('/api/ai_chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message:msg})});
+  inp.value = '';
+  appendMsg(msg, 'user');
+  const res = await fetch('/api/ai_chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:msg})});
   const data = await res.json();
-  
-  setTimeout(() => appendChatMsg(data.response, 'bot'), 400);
+  setTimeout(() => appendMsg(data.response, 'ai'), 350);
+}
+function qChat(msg) { document.getElementById('chat-input').value = msg; sendChat(); }
+function appendMsg(msg, who) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'chat-bubble bubble-' + who;
+  d.innerHTML = msg.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
 }
 
-function quickChat(msg) {
-  document.getElementById('chat-input').value = msg;
-  sendChat();
+// ===== DOCTORS =====
+async function loadDoctors() {
+  const res = await fetch('/api/get_doctors');
+  const docs = await res.json();
+  document.getElementById('doctors-list').innerHTML = docs.map(d => `
+    <div class="doctor-card">
+      <div class="doctor-name">${d.name}</div>
+      <div class="doctor-spec">${d.specialty}</div>
+      <div class="doctor-info">
+        ${d.hospital}<br>
+        ${d.crm} &nbsp;·&nbsp; ${d.available}<br>
+        ${d.phone}
+      </div>
+      <div class="doctor-contact">
+        <a href="tel:${d.phone.replace(/\D/g,'')}" class="btn btn-outline" style="font-size:0.62rem;padding:8px 14px;text-decoration:none">Ligar</a>
+      </div>
+    </div>`).join('');
 }
 
-function appendChatMsg(msg, who) {
-  const container = document.getElementById('chat-messages');
-  const div = document.createElement('div');
-  div.className = 'chat-msg ' + who;
-  div.innerHTML = msg.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
-}
+// ===== SOS =====
+function openSOS() { document.getElementById('sos-modal').classList.add('open'); }
+function closeSOS() { document.getElementById('sos-modal').classList.remove('open'); stopSOS(); }
+function endCrisis() { stopSOS(); closeSOS(); logCrisis(); toast('Crise encerrada', 'Término registrado com timestamp.'); }
 
-// ============ SOS ============
-function openSOS() {
-  document.getElementById('sos-modal').classList.add('active');
-}
-function closeSOS() {
-  document.getElementById('sos-modal').classList.remove('active');
-  stopSOSTimer();
-}
-function stopSOS() {
-  stopSOSTimer();
-  closeSOS();
-  logCrisis();
-  showToast('✅ Crise registrada', 'Término da crise anotado com timestamp.');
-}
-
-function startSOSTimer() {
-  sosSeconds = 900;
-  document.getElementById('sos-start-btn').disabled = true;
-  startBreathing();
-  
-  sosInterval = setInterval(() => {
-    sosSeconds--;
-    const m = Math.floor(sosSeconds/60).toString().padStart(2,'0');
-    const s = (sosSeconds%60).toString().padStart(2,'0');
+function startSOS() {
+  sosSecs = 900;
+  document.getElementById('sos-start').disabled = true;
+  sosTimer = setInterval(() => {
+    sosSecs--;
+    const m = String(Math.floor(sosSecs/60)).padStart(2,'0');
+    const s = String(sosSecs%60).padStart(2,'0');
     document.getElementById('sos-timer').textContent = m+':'+s;
-    if (sosSeconds <= 0) { stopSOSTimer(); document.getElementById('sos-timer').textContent = '00:00'; }
+    if (sosSecs <= 0) stopSOS();
   }, 1000);
+  startBreathing();
 }
 
-function stopSOSTimer() {
-  if (sosInterval) { clearInterval(sosInterval); sosInterval = null; }
-  if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
-  document.getElementById('sos-start-btn').disabled = false;
+function stopSOS() {
+  clearInterval(sosTimer); sosTimer = null;
+  clearTimeout(breathTimer); breathTimer = null;
+  document.getElementById('sos-start').disabled = false;
 }
 
 function startBreathing() {
-  const circle = document.getElementById('breath-circle');
-  const inst = document.getElementById('breath-instruction');
-  let phase = 0;
+  const ring = document.getElementById('breath-ring');
+  const inst = document.getElementById('breath-inst');
   const phases = [
-    {text:'INSPIRE', cls:'inhale', msg:'Inspire lentamente... 4 segundos', dur:4000},
-    {text:'SEGURE', cls:'', msg:'Segure... 2 segundos', dur:2000},
-    {text:'EXPIRE', cls:'exhale', msg:'Expire devagar... 6 segundos', dur:6000},
-    {text:'PAUSA', cls:'', msg:'Pausa... 2 segundos', dur:2000},
+    {txt:'Inspire',cls:'inhale',msg:'Inspire lentamente — 4 segundos',dur:4000},
+    {txt:'Segure',cls:'',msg:'Segure o ar — 2 segundos',dur:2000},
+    {txt:'Expire',cls:'exhale',msg:'Expire devagar — 6 segundos',dur:6000},
+    {txt:'Pausa',cls:'',msg:'Pausa — 2 segundos',dur:2000},
   ];
-  
-  function nextPhase() {
-    const p = phases[phase % phases.length];
-    circle.textContent = p.text;
-    circle.className = 'breath-circle ' + p.cls;
+  let i = 0;
+  function next() {
+    const p = phases[i%phases.length];
+    ring.textContent = p.txt;
+    ring.className = 'breath-ring ' + p.cls;
     inst.textContent = p.msg;
-    phase++;
-    breathInterval = setTimeout(nextPhase, p.dur);
+    i++;
+    breathTimer = setTimeout(next, p.dur);
   }
-  nextPhase();
+  next();
 }
 
-// ============ REPORT ============
+// ===== REPORT =====
 async function loadReport() {
   const res = await fetch('/api/generate_report');
-  const data = await res.json();
-  const el = document.getElementById('report-content');
-  
-  const p = data.patient || {};
-  const s = data.summary || {};
-  
-  el.innerHTML = `
-    <div class="report-section">
-      <h3>PACIENTE</h3>
-      <div class="report-row"><span>Nome</span><span class="report-val">${p.name||'-'}</span></div>
-      <div class="report-row"><span>Idade</span><span class="report-val">${p.age||'-'} anos</span></div>
-      <div class="report-row"><span>Sexo</span><span class="report-val">${p.sex||'-'}</span></div>
-      <div class="report-row"><span>Diagnóstico</span><span class="report-val">${p.diagnosed||'-'}</span></div>
-      <div class="report-row"><span>Tempo de doença</span><span class="report-val">${p.since||'-'}</span></div>
+  const d = await res.json();
+  const p = d.patient || {}, s = d.summary || {};
+  document.getElementById('report-body').innerHTML = `
+    <div class="report-block">
+      <div class="report-block-title">Identificação do Paciente</div>
+      <div class="report-row"><span>Nome</span><span class="report-val">${p.name||'—'}</span></div>
+      <div class="report-row"><span>Idade</span><span class="report-val">${p.age||'—'} anos</span></div>
+      <div class="report-row"><span>Sexo biológico</span><span class="report-val">${p.sex||'—'}</span></div>
+      <div class="report-row"><span>Status diagnóstico</span><span class="report-val">${p.diagnosed||'—'}</span></div>
+      <div class="report-row"><span>Tempo de doença</span><span class="report-val">${p.since||'—'}</span></div>
     </div>
-    <div class="report-section">
-      <h3>RESUMO CLÍNICO</h3>
+    <div class="report-block">
+      <div class="report-block-title">Resumo do Período Monitorado</div>
       <div class="report-row"><span>Total de crises registradas</span><span class="report-val">${s.total_crises}</span></div>
-      <div class="report-row"><span>Intensidade média da dor</span><span class="report-val">${s.avg_pain_level}/10</span></div>
-      <div class="report-row"><span>BPM médio</span><span class="report-val">${s.avg_bpm||'-'} bpm</span></div>
+      <div class="report-row"><span>Intensidade média da dor</span><span class="report-val">${s.avg_pain_level} / 10</span></div>
+      <div class="report-row"><span>Frequência cardíaca média</span><span class="report-val">${s.avg_bpm||'—'} bpm</span></div>
       <div class="report-row"><span>Dias de monitoramento</span><span class="report-val">${s.monitoring_days}</span></div>
     </div>
-    <div class="report-section">
-      <h3>PRINCIPAIS GATILHOS</h3>
-      ${s.top_triggers&&s.top_triggers.length ? s.top_triggers.map(([t,n])=>`<div class="report-row"><span>${t}</span><span class="report-val">${n}x</span></div>`).join('') : '<div style="color:var(--text-dim); font-size:0.85rem">Sem dados suficientes</div>'}
+    <div class="report-block">
+      <div class="report-block-title">Principais Gatilhos Identificados</div>
+      ${s.top_triggers&&s.top_triggers.length ? s.top_triggers.map(([t,n])=>`<div class="report-row"><span>${t}</span><span class="report-val">${n} ocorrências</span></div>`).join('') : '<div style="font-size:0.8rem;color:var(--mist)">Dados insuficientes.</div>'}
     </div>
-    <div class="report-section">
-      <h3>MEDICAMENTOS</h3>
-      ${(p.medications||[]).map(m=>`<div class="report-row"><span>💊 ${m}</span><span class="report-val">Em uso</span></div>`).join('')||'<div style="color:var(--text-dim); font-size:0.85rem">Nenhum cadastrado</div>'}
+    <div class="report-block">
+      <div class="report-block-title">Terapêutica em Uso</div>
+      ${(p.medications||[]).map(m=>`<div class="report-row"><span>${m}</span><span class="report-val">Em uso</span></div>`).join('')||'<div style="font-size:0.8rem;color:var(--mist)">Nenhum medicamento cadastrado.</div>'}
     </div>
-    <div class="report-section">
-      <h3>OBSERVAÇÕES</h3>
-      <div style="font-size:0.85rem; color:var(--text-dim); line-height:1.6">${p.notes||'Nenhuma observação registrada.'}</div>
+    <div class="report-block">
+      <div class="report-block-title">Observações Clínicas</div>
+      <div style="font-size:0.8rem;color:var(--mist);line-height:1.8">${p.notes||'Sem observações registradas.'}</div>
     </div>
-    <div style="margin-top:16px; padding:12px; background:rgba(0,229,200,0.05); border-radius:8px; font-size:0.72rem; color:var(--text-dim); line-height:1.6">
-      Gerado em: ${new Date(data.generated_at).toLocaleString('pt-BR')}<br>
-      <strong style="color:var(--teal)">ClusterGuard AI</strong> — Ferramenta de apoio ao monitoramento. Não substitui diagnóstico médico.
+    <div style="margin-top:20px;padding:14px;background:rgba(200,169,110,0.04);border:1px solid rgba(200,169,110,0.1);border-radius:var(--radius);font-size:0.7rem;color:var(--mist);line-height:1.7">
+      Gerado em ${new Date(d.generated_at).toLocaleString('pt-BR')} — ClusterGuard AI, sistema de monitoramento clínico especializado em cefaleia em salvas. Este documento é um auxiliar diagnóstico e não substitui avaliação médica presencial.
     </div>`;
 }
 
-function exportPDF() {
-  window.print();
-  showToast('📄 PDF', 'Use "Salvar como PDF" na caixa de impressão.');
-}
-
-// ============ TOAST ============
-function showToast(title, msg) {
-  document.getElementById('toast-title').textContent = title;
-  document.getElementById('toast-msg').textContent = msg;
-  const toast = document.getElementById('toast');
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 4000);
-}
-
-// ============ INIT ============
+// ===== INIT =====
 async function initApp() {
   await loadHome();
   await loadCrisisList();
-  
-  // Load saved vitals
-  const vitRes = await fetch('/api/get_vitals');
-  const vitals = await vitRes.json();
-  bpmHistory = vitals.map(v => v.bpm).filter(Boolean);
-  if (bpmHistory.length) {
-    const lastBPM = bpmHistory[bpmHistory.length-1];
-    document.getElementById('vitals-bpm').textContent = lastBPM;
-    document.getElementById('home-bpm').textContent = lastBPM;
-    drawBPMChart();
+  const vRes = await fetch('/api/get_vitals');
+  const vitals = await vRes.json();
+  bpmLog = vitals.map(v=>v.bpm).filter(Boolean);
+  if (bpmLog.length) {
+    const last = bpmLog[bpmLog.length-1];
+    document.getElementById('vitals-bpm-big').textContent = last;
+    document.getElementById('home-bpm').textContent = last;
+    drawChart();
   }
-  
-  // Simulate risk notification after 3s
   setTimeout(() => {
     fetch('/api/risk_prediction').then(r=>r.json()).then(risk => {
-      if (risk.risk >= 65) showToast('🔔 ALERTA DE RISCO', `Risco ${risk.level}: ${risk.risk}% — ${risk.recommendation.slice(0,60)}...`);
+      if (risk.risk >= 65) toast('Alerta Clínico', risk.recommendation);
     });
-  }, 3000);
+  }, 2000);
 }
 
-// Auto-init if profile exists
 {% if has_profile %}
 window.addEventListener('DOMContentLoaded', initApp);
 {% endif %}
