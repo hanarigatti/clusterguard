@@ -217,4 +217,5 @@ def infarct_risk():
 if __name__ == "__main__":
     print("ClusterGuard AI iniciando...")
     print("Acesse: http://localhost:5000")
-    app.run(debug=True, port=5000, host='0.0.0.0')
+    app.run(debug=False, port=5000, host='0.0.0.0')
+
